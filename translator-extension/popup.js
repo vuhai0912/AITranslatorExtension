@@ -36,14 +36,14 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("targetLanguage").addEventListener("change", (e) => {
         const selectedOption = e.target.options[e.target.selectedIndex];
         settings.targetLangCode = selectedOption.value; // Lưu mã ngôn ngữ cho Google Translate
-        settings.targetLangName = selectedOption.getAttribute("data-name"); // Lưu tên cho ChatGPT API
+        settings.targetLangName = selectedOption.getAttribute("data-name"); // Lưu tên cho AI translate API
     });
 
     // Khi bấm "Save Settings", lưu toàn bộ cài đặt vào storage
     document.getElementById("saveSettings").addEventListener("click", () => {
         chrome.storage.sync.set({
             targetLangCode: settings.targetLangCode, // Dùng cho Google Translate
-            targetLangName: settings.targetLangName, // Dùng cho ChatGPT API
+            targetLangName: settings.targetLangName, // Dùng cho AI translate API
             uiTheme: settings.uiTheme,
             uiLang: settings.uiLang,
             hoverTranslate: settings.hoverTranslate

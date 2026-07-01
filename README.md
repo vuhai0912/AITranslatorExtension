@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <strong>Dịch Thông Minh Bằng AI GPT</strong><br>
+  <strong>Dịch Thông Minh Bằng AI</strong><br>
   Dịch nhanh văn bản với AI. Hover để dịch tức thì, bôi đen để dịch nhanh, hỗ trợ UI Tiếng Việt & Dark Mode.
 </p>
 
@@ -80,7 +80,7 @@ Extension hỗ trợ dịch sang/từ hơn **50 ngôn ngữ** bao gồm:
 ├─────────────────────────────────────┤
 │  ℹ️ Chọn văn bản và nhấp vào biểu   │
 │  tượng dịch để dịch tức thì        │
-│  Model: AI Translator GPT 5.4      │
+│  Dịch bằng AI mới nhất             │
 ├─────────────────────────────────────┤
 │         [  Lưu cài đặt  ]          │
 └─────────────────────────────────────┘
@@ -181,7 +181,7 @@ Extension sử dụng 2 nguồn dịch:
 | Service | Endpoint | Mô Tả |
 |---------|----------|-------|
 | **Google Translate** | `translate.googleapis.com` | Dùng cho hover translate (miễn phí, nhanh) |
-| **AI Translator GPT** | `translate-api.vuhai.io.vn` | Dùng cho select/context menu translate (mô hình AI Translator GPT 5.4) |
+| **AI Translator** | `translate-api.vuhai.io.vn` | Dùng cho select/context menu translate (dịch bằng AI mới nhất) |
 
 ---
 
@@ -256,7 +256,7 @@ chrome.tabs.reload()
 | API | URL | Mục Đích |
 |-----|-----|----------|
 | Google Translate (Unofficial) | `translate.googleapis.com/translate_a/single` | Hover translate |
-| AI Translator GPT | `translate-api.vuhai.io.vn/api/translate` | Select / context menu translate (AI Translator GPT 5.4) |
+| AI Translator | `translate-api.vuhai.io.vn/api/translate` | Select / context menu translate (powered by the latest AI) |
 
 ---
 
