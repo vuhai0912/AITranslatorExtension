@@ -24,8 +24,12 @@
                     <input type="checkbox" id="themeToggle">
                     <label for="themeToggle" class="toggle-track">
                         <span class="toggle-indicator"></span>
-                        <span class="toggle-icon sun">☀️</span>
-                        <span class="toggle-icon moon">🌙</span>
+                        <span class="toggle-icon sun" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                        </span>
+                        <span class="toggle-icon moon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                        </span>
                     </label>
                 </div>
             </div>
@@ -116,7 +120,7 @@
                 content: "";
                 width: 100%;
                 height: 100%;
-                background: #506EEC;
+                background: var(--primary-color);
                 display: block;
                 transform: scale(0);
                 opacity: 1;
@@ -128,12 +132,12 @@
             }
 
             .checkbox-wrapper-46 .cbx:hover span:first-child {
-                border-color: #506EEC;
+                border-color: var(--primary-color);
             }
 
             .checkbox-wrapper-46 .inp-cbx:checked+.cbx span:first-child {
-                background: #506EEC;
-                border-color: #506EEC;
+                background: var(--primary-color);
+                border-color: var(--primary-color);
                 animation: wave-46 0.4s ease;
             }
 
@@ -249,8 +253,8 @@
 
         <div class="footer">
             <button id="saveSettings" data-vi="Lưu cài đặt" data-en="Save Settings"></button>
-            <p id="successMessage" class="hidden" data-vi="✅ Đã lưu cài đặt thành công!"
-                data-en="✅ Settings saved successfully!"></p>
+            <p id="successMessage" class="hidden" data-vi="Đã lưu cài đặt thành công"
+                data-en="Settings saved successfully"></p>
         </div>
     </div>
     <script src="popup.js"></script>

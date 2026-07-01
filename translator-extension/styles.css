@@ -6,43 +6,47 @@
 }
 
 :root {
-    /* Light theme variables */
+    /* Light theme - refined indigo/violet accent + neutral slate */
     --bg-color: #ffffff;
-    --text-color: #333333;
-    --primary-color: #4a6bef;
-    --primary-dark: #3a57d8;
-    --primary-darker: #2a46c7;
-    --secondary-color: #f7f9ff;
-    --border-color: #e0e6ff;
-    --input-border: #dddddd;
+    --text-color: #1e293b;
+    --text-muted: #64748b;
+    --primary-color: #4f46e5;
+    --primary-dark: #4338ca;
+    --primary-darker: #3730a3;
+    --secondary-color: #f8fafc;
+    --border-color: #e2e8f0;
+    --input-border: #cbd5e1;
     --input-bg: #ffffff;
-    --card-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
-    --header-gradient: linear-gradient(45deg, #4a6bef, #5285e8);
-    --scrollbar-track: #f1f1f1;
-    --scrollbar-thumb: #c1c9ff;
+    --card-shadow: 0 10px 30px rgba(2, 6, 23, 0.12);
+    --header-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    --accent-glow: rgba(79, 70, 229, 0.25);
+    --scrollbar-track: #f1f5f9;
+    --scrollbar-thumb: #cbd5e1;
     --hover-overlay: rgba(255, 255, 255, 0.2);
 }
 
 /* Dark theme variables */
 body[data-theme="dark"] {
-    --bg-color: #152039;
-    --text-color: #e0e0e0;
-    --primary-color: #5d7aff;
-    --primary-dark: #4a6bef;
-    --primary-darker: #3a57d8;
-    --secondary-color: #2a2f45;
-    --border-color: #3a3f52;
-    --input-border: #3a3f52;
-    --input-bg: #242738;
-    --card-shadow: 0 5px 25px rgba(0, 0, 0, 0.4);
-    --header-gradient: linear-gradient(45deg, #5d7aff, #7290ff);
-    --scrollbar-track: #2a2f45;
-    --scrollbar-thumb: #4a6bef;
-    --hover-overlay: rgba(93, 122, 255, 0.2);
+    --bg-color: #0f172a;
+    --text-color: #e2e8f0;
+    --text-muted: #94a3b8;
+    --primary-color: #818cf8;
+    --primary-dark: #6366f1;
+    --primary-darker: #4f46e5;
+    --secondary-color: #1e293b;
+    --border-color: #334155;
+    --input-border: #334155;
+    --input-bg: #1e293b;
+    --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    --header-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    --accent-glow: rgba(129, 140, 248, 0.35);
+    --scrollbar-track: #1e293b;
+    --scrollbar-thumb: #475569;
+    --hover-overlay: rgba(129, 140, 248, 0.2);
 }
 
 body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: 'Inter', 'Segoe UI Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
     width: 320px;
     background-color: var(--bg-color);
     color: var(--text-color);
@@ -60,10 +64,10 @@ body {
 .header {
     display: flex;
     align-items: center;
-    padding: 6px 20px;
+    padding: 14px 20px;
     background: var(--header-gradient);
     color: white;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    box-shadow: 0 2px 12px rgba(79, 70, 229, 0.25);
 }
 
 .logo {
@@ -78,16 +82,23 @@ body {
 
 .header h1 {
     font-size: 20px;
-    font-weight: 600;
+    font-weight: 700;
+    letter-spacing: -0.01em;
 }
 
 /* Toggles section */
 .toggles {
-    padding: 15px 20px;
+    padding: 18px 20px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    border-bottom: 1.2px solid var(--border-color);
+    gap: 14px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+/* Keyboard focus ring on the custom toggles (real checkbox is visually hidden) */
+.toggle-switch input:focus-visible + .toggle-track,
+.theme-toggle input:focus-visible + .toggle-track {
+    box-shadow: 0 0 0 3px var(--accent-glow);
 }
 
 .theme-toggle,
@@ -100,7 +111,7 @@ body {
 
 .toggle-label {
     font-size: 14px;
-    font-weight: 500;
+    font-weight: 600;
     color: var(--text-color);
 }
 
@@ -225,22 +236,26 @@ input:not(:checked)+.toggle-track .toggle-en {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    font-size: 14px;
-    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     transition: opacity 0.3s;
+    pointer-events: none;
+}
+
+.toggle-icon svg {
+    width: 15px;
+    height: 15px;
 }
 
 .toggle-icon.sun {
-    left: 5.6px;
-    top: 15.5px;
-    color: #fbc02d;
-    scale: 120%;
+    left: 8px;
+    color: #fbbf24;
 }
 
 .toggle-icon.moon {
-    right: 5.7px;
-    color: #4fc3f7;
-    scale: 120%;
+    right: 8px;
+    color: #e0e7ff;
 }
 
 .theme-toggle input:checked+.toggle-track .toggle-icon.sun {
@@ -262,7 +277,7 @@ input:not(:checked)+.toggle-track .toggle-en {
     font-size: 14px;
     font-weight: 500;
     margin-top: 10px;
-    color: green;
+    color: #059669;
     opacity: 0;
     transition: opacity 0.3s ease-in-out;
 }
@@ -277,7 +292,7 @@ input:not(:checked)+.toggle-track .toggle-en {
 
 /* Content section */
 .content {
-    padding: 15px 20px;
+    padding: 18px 20px;
 }
 
 .language-selector {
@@ -286,7 +301,7 @@ input:not(:checked)+.toggle-track .toggle-en {
 
 .language-selector label {
     display: block;
-    font-weight: 500;
+    font-weight: 600;
     margin-bottom: 8px;
     color: var(--text-color);
     font-size: 14px;
@@ -299,22 +314,22 @@ input:not(:checked)+.toggle-track .toggle-en {
 .select-wrapper:after {
     content: "";
     position: absolute;
-    right: 12px;
+    right: 14px;
     top: 50%;
     transform: translateY(-50%);
     width: 0;
     height: 0;
-    border-left: 6px solid transparent;
-    border-right: 6px solid transparent;
-    border-top: 6px solid var(--text-color);
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 5px solid var(--text-muted);
     pointer-events: none;
 }
 
 select {
     width: 100%;
-    padding: 10px 12px;
+    padding: 11px 12px;
     border: 1px solid var(--input-border);
-    border-radius: 8px;
+    border-radius: 10px;
     appearance: none;
     background-color: var(--input-bg);
     font-size: 14px;
@@ -330,17 +345,17 @@ select:hover {
 select:focus {
     outline: none;
     border-color: var(--primary-color);
-    box-shadow: 0 0 0 2px rgba(74, 107, 239, 0.25);
+    box-shadow: 0 0 0 3px var(--accent-glow);
 }
 
 .instructions {
     background-color: var(--secondary-color);
     border: 1px solid var(--border-color);
-    border-radius: 8px;
-    padding: 12px;
+    border-radius: 10px;
+    padding: 14px;
     font-size: 13px;
-    line-height: 1.5;
-    color: var(--text-color);
+    line-height: 1.55;
+    color: var(--text-muted);
 }
 
 /* Footer section */
@@ -351,27 +366,28 @@ select:focus {
 button {
     width: 100%;
     padding: 12px;
-    background-color: var(--primary-color);
+    background: var(--header-gradient);
     color: white;
     border: none;
-    border-radius: 8px;
-    font-weight: 500;
+    border-radius: 10px;
+    font-weight: 600;
     font-size: 14px;
+    letter-spacing: 0.2px;
     cursor: pointer;
-    transition: background-color 0.2s;
-    box-shadow: 0 2px 5px rgba(99, 102, 241, 0.3);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    box-shadow: 0 4px 14px var(--accent-glow);
 }
 
 button:hover {
-    background-color: var(--primary-dark);
+    filter: brightness(1.06);
     transform: translateY(-1px);
-    box-shadow: 0 4px 8px rgba(99, 102, 241, 0.4);
+    box-shadow: 0 6px 20px var(--accent-glow);
 }
 
 button:active {
-    background-color: var(--primary-darker);
+    filter: brightness(0.96);
     transform: translateY(0);
-    box-shadow: 0 1px 3px rgba(99, 102, 241, 0.3);
+    box-shadow: 0 2px 8px var(--accent-glow);
 }
 
 /* Translation icon */
@@ -479,7 +495,7 @@ button:active {
   box-sizing: border-box;
 }
 .lds-spinner {
-  color: var(--primary-color, #4a6bef);
+  color: var(--primary-color, #4f46e5);
   display: inline-block;
   position: relative;
   width: 28px;

@@ -53,8 +53,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const successMessageEl = document.getElementById("successMessage");
             successMessageEl.textContent = settings.uiLang === 'en'
-                ? "✅ Settings saved successfully!"
-                : "✅ Đã lưu cài đặt thành công!";
+                ? "Settings saved successfully"
+                : "Đã lưu cài đặt thành công";
             successMessageEl.classList.remove("hidden");
             successMessageEl.classList.add("visible");
 

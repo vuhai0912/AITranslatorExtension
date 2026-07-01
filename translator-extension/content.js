@@ -26,7 +26,7 @@ _spinnerKeyframes.textContent = `
   position: relative;
   width: 25px;
   height: 25px;
-  color: #4a6bef;
+  color: #4f46e5;
 }
 .lds-spinner div {
   transform-origin: 14px 14px;
@@ -132,7 +132,7 @@ function initHoverTranslate() {
     style.textContent = `
     #hover-translate-tooltip {
         position: absolute;
-        background: #e3f2fd; /* Light blue */
+        background: #eef2ff; /* Light blue */
         color: #212121; /* Dark text */
         font-family: Arial, sans-serif;
         font-size: 14px;
@@ -159,7 +159,7 @@ function initHoverTranslate() {
         height: 0;
         border-left: 6px solid transparent;
         border-right: 6px solid transparent;
-        border-top: 8px solid #e3f2fd;
+        border-top: 8px solid #eef2ff;
         pointer-events: none;
         margin-bottom: 2px;
     }
@@ -377,7 +377,7 @@ function initHoverTranslate() {
                     arrow.style.top = "-6px";
                     arrow.style.bottom = "auto";
                     arrow.style.borderTop = "none";
-                    arrow.style.borderBottom = "6px solid #e3f2fd";
+                    arrow.style.borderBottom = "6px solid #eef2ff";
                     arrow.style.marginTop = "2px";
                     arrow.style.marginBottom = "0";
                 }
@@ -388,7 +388,7 @@ function initHoverTranslate() {
                     arrow.style.bottom = "-6px";
                     arrow.style.top = "auto";
                     arrow.style.borderBottom = "none";
-                    arrow.style.borderTop = "6px solid #e3f2fd";
+                    arrow.style.borderTop = "6px solid #eef2ff";
                     arrow.style.marginBottom = "2px";
                     arrow.style.marginTop = "0";
                 }
@@ -668,14 +668,14 @@ chrome.runtime.onMessage.addListener((message) => {
         div.style.top = `${position.bottom + 10}px`;
         div.style.minWidth = "300px";
         div.style.maxWidth = "600px";
-        div.style.backgroundColor = currentTheme === 'dark' ? '#152039' : 'white';
-        div.style.color = currentTheme === 'dark' ? '#e0e0e0' : '#333';
-        div.style.fontFamily = "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
+        div.style.backgroundColor = currentTheme === 'dark' ? '#0f172a' : 'white';
+        div.style.color = currentTheme === 'dark' ? '#e2e8f0' : '#1e293b';
+        div.style.fontFamily = "'Inter', 'Segoe UI Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif";
         div.style.fontSize = "16px";
         div.style.lineHeight = "1.5";
         div.style.padding = "0";
-        div.style.borderRadius = "8px";
-        div.style.boxShadow = "0 4px 20px rgba(0, 0, 0, 0.2)";
+        div.style.borderRadius = "12px";
+        div.style.boxShadow = "0 10px 40px rgba(2, 6, 23, 0.18)";
         div.style.zIndex = "10000";
         div.style.transition = "opacity 0.3s ease, transform 0.3s ease";
         div.style.opacity = "0";
@@ -683,13 +683,13 @@ chrome.runtime.onMessage.addListener((message) => {
         div.style.overflow = "hidden"; // Main container does not scroll
 
         // Styling for header
-        header.style.padding = "10px 15px";
-        header.style.backgroundColor = "#4a6bef";
+        header.style.padding = "12px 16px";
+        header.style.background = "linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)";
         header.style.color = "white";
         header.style.display = "flex";
         header.style.justifyContent = "space-between";
         header.style.alignItems = "center";
-        header.style.borderBottom = "1px solid #3a57d8";
+        header.style.borderBottom = "1px solid rgba(0, 0, 0, 0.06)";
         header.style.flexShrink = "0"; // Do not shrink
 
         // Styling for title
@@ -748,15 +748,15 @@ chrome.runtime.onMessage.addListener((message) => {
             width: 8px;
         }
             .translation-content-container::-webkit-scrollbar-track {
-            background: #f1f1f1;
+            background: #f1f5f9;
             border-radius: 8px;
         }
             .translation-content-container::-webkit-scrollbar-thumb {
-            background: #c1c9ff;
+            background: #cbd5e1;
             border-radius: 8px;
         }
             .translation-content-container::-webkit-scrollbar-thumb:hover {
-            background: #4a6bef;
+            background: #4f46e5;
         }
         `;
         document.head.appendChild(scrollbarStyle);
