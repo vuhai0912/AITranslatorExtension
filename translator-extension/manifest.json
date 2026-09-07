@@ -11,7 +11,8 @@
         "scripting"
     ],
     "background": {
-        "service_worker": "background.js"
+        "service_worker": "background.js",
+        "type": "module"
     },
     "action": {
         "default_popup": "popup.html",
@@ -38,7 +39,14 @@
                 "<all_urls>"
             ],
             "js": [
-                "content.js"
+                "content/translation-namespace-and-ui-guards.js",
+                "content/spinner-styles.js",
+                "content/settings-sync.js",
+                "content/hover-tooltip-view.js",
+                "content/hover-translate.js",
+                "content/select-translate-icon.js",
+                "content/translation-result-popup.js",
+                "content/runtime-message-listener.js"
             ],
             "css": [],
             "run_at": "document_idle"

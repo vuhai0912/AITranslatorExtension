@@ -194,11 +194,27 @@ AITranslatorExtension/
 │
 └── 📁 translator-extension/        # Source code của extension
     ├── 📄 manifest.json            # Chrome extension manifest (v3)
-    ├── 📄 background.js            # Service worker xử lý logic nền
-    ├── 📄 content.js               # Content script chạy trên mọi trang
+    ├── 📄 background.js            # Service worker entry (ES module)
+    ├── 📁 background/              # Module của service worker
+    │   ├── api-config.js           # URL server + override cho dev
+    │   ├── install-token-store.js  # Xin/lưu install token
+    │   ├── translation-api-client.js # Gọi API kèm X-Install-Token, tự xin lại token khi 401
+    │   ├── translation-api-error.js
+    │   ├── context-menu.js         # Menu chuột phải
+    │   └── message-router.js       # Định tuyến message từ content/popup
+    ├── 📁 content/                 # Content scripts, nạp theo thứ tự trong manifest
+    │   ├── translation-namespace-and-ui-guards.js  # Namespace chung globalThis.AITranslator
+    │   ├── spinner-styles.js
+    │   ├── settings-sync.js
+    │   ├── hover-tooltip-view.js
+    │   ├── hover-translate.js
+    │   ├── select-translate-icon.js
+    │   ├── translation-result-popup.js
+    │   └── runtime-message-listener.js
     ├── 📄 popup.html               # Giao diện popup khi click icon
     ├── 📄 popup.js                 # Logic cho popup
     ├── 📄 styles.css               # Styles cho popup
+    ├── 📁 _locales/                # Tên/mô tả theo ngôn ngữ (en, vi)
     └── 🖼️ icon.png                 # Logo của extension (16x16, 48x48, 128x128)
 ```
 
@@ -207,11 +223,31 @@ AITranslatorExtension/
 | File | Chức Năng |
 |------|-----------|
 | **manifest.json** | Cấu hình extension: permissions, scripts, icons, version |
-| **background.js** | Service worker: xử lý context menu, gọi API dịch, gửi kết quả về content script |
-| **content.js** | Chạy trên mọi trang web: hover translate, select translate, hiển thị popup kết quả |
+| **background.js** + `background/` | Service worker: context menu, gọi API dịch có install token, gửi kết quả về content script |
+| `content/` | Chạy trên mọi trang web: hover translate, select translate, hiển thị popup kết quả. Các file dùng chung namespace `globalThis.AITranslator` |
 | **popup.html** | Giao diện cài đặt: theme toggle, language selector, checkboxes |
 | **popup.js** | Logic popup: lưu/load settings từ chrome.storage.sync |
 | **styles.css** | CSS variables cho light/dark theme, animations, responsive design |
+
+### Xác thực với server
+
+Lần đầu chạy, extension gọi `POST /api/install-token` để nhận một token do
+server ký, lưu trong `chrome.storage.local` và gửi kèm header
+`X-Install-Token` ở mọi request dịch. Server dùng token này để giới hạn tần
+suất theo từng cài đặt thay vì theo IP. Khi server trả `INSTALL_TOKEN_INVALID`
+(ví dụ sau khi xoay secret), extension tự xin token mới một lần.
+
+### Phát triển local
+
+Để trỏ extension về server chạy trên máy (`http://localhost:3000`), mở
+DevTools của service worker (chrome://extensions -> Service worker) và chạy:
+
+```js
+chrome.storage.local.set({ apiBaseUrlOverride: 'http://localhost:3000' })
+```
+
+Xóa override: `chrome.storage.local.remove('apiBaseUrlOverride')`. Server local
+phải liệt kê id của extension trong `ALLOWED_ORIGINS`.
 
 ---
 

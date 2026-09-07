@@ -1,0 +1,70 @@
+// 12-dot CSS spinner shown inside the select icon while a translation runs.
+(function (ns) {
+  const SPINNER_CSS = `
+.lds-spinner,
+.lds-spinner div,
+.lds-spinner div:after {
+  box-sizing: border-box;
+}
+.lds-spinner {
+  color: currentColor;
+  display: inline-block;
+  position: relative;
+  width: 25px;
+  height: 25px;
+  color: #4f46e5;
+}
+.lds-spinner div {
+  transform-origin: 14px 14px;
+  animation: lds-spinner 1.2s linear infinite;
+}
+.lds-spinner div:after {
+  content: " ";
+  display: block;
+  position: absolute;
+  top: 1.12px;
+  left: 12.88px;
+  width: 2.24px;
+  height: 6.16px;
+  border-radius: 20%;
+  background: currentColor;
+}
+.lds-spinner div:nth-child(1) { transform: rotate(0deg); animation-delay: -1.1s; }
+.lds-spinner div:nth-child(2) { transform: rotate(30deg); animation-delay: -1s; }
+.lds-spinner div:nth-child(3) { transform: rotate(60deg); animation-delay: -0.9s; }
+.lds-spinner div:nth-child(4) { transform: rotate(90deg); animation-delay: -0.8s; }
+.lds-spinner div:nth-child(5) { transform: rotate(120deg); animation-delay: -0.7s; }
+.lds-spinner div:nth-child(6) { transform: rotate(150deg); animation-delay: -0.6s; }
+.lds-spinner div:nth-child(7) { transform: rotate(180deg); animation-delay: -0.5s; }
+.lds-spinner div:nth-child(8) { transform: rotate(210deg); animation-delay: -0.4s; }
+.lds-spinner div:nth-child(9) { transform: rotate(240deg); animation-delay: -0.3s; }
+.lds-spinner div:nth-child(10) { transform: rotate(270deg); animation-delay: -0.2s; }
+.lds-spinner div:nth-child(11) { transform: rotate(300deg); animation-delay: -0.1s; }
+.lds-spinner div:nth-child(12) { transform: rotate(330deg); animation-delay: 0s; }
+@keyframes lds-spinner {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+`;
+
+  const spinnerStyle = document.createElement('style');
+  spinnerStyle.textContent = SPINNER_CSS;
+
+  // Idempotent: (re)attaches the style if the page removed <head> children.
+  ns.ensureSpinnerStyles = function ensureSpinnerStyles() {
+    if (!spinnerStyle.isConnected) {
+      (document.head || document.documentElement).appendChild(spinnerStyle);
+    }
+  };
+
+  ns.createSpinnerElement = function createSpinnerElement() {
+    const spinner = document.createElement('div');
+    spinner.className = 'lds-spinner';
+    for (let i = 0; i < 12; i += 1) {
+      spinner.appendChild(document.createElement('div'));
+    }
+    return spinner;
+  };
+
+  ns.ensureSpinnerStyles();
+})(globalThis.AITranslator);
