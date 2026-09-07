@@ -189,6 +189,22 @@
 
             </div>
 
+            <div class="page-translate">
+                <label for="pageTargetLanguage" data-vi="Dịch trang này sang:" data-en="Translate this page to:"></label>
+                <div class="select-wrapper">
+                    <select id="pageTargetLanguage"></select>
+                </div>
+                <div class="page-translate-mode" role="radiogroup">
+                    <label><input type="radio" name="pageTranslateMode" value="bilingual" checked> <span data-vi="Song ngữ" data-en="Bilingual"></span></label>
+                    <label><input type="radio" name="pageTranslateMode" value="replace"> <span data-vi="Thay thế" data-en="Replace"></span></label>
+                </div>
+                <button id="translatePageBtn" type="button" disabled>
+                    <span id="translatePageLabel" data-vi="Dịch trang này" data-en="Translate this page"></span>
+                </button>
+                <p id="pageTranslateStatus" class="page-translate-status"></p>
+                <p id="pageTranslateError" class="page-translate-error hidden" role="alert"></p>
+            </div>
+
             <div class="side-panel-launch">
                 <button id="openSidePanel" class="secondary-button" type="button">
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

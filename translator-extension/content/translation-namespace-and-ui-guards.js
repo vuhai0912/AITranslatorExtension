@@ -9,6 +9,7 @@ globalThis.AITranslator = globalThis.AITranslator || {};
     RESULT_POPUP: 'ai-translation',
     SELECT_ICON: 'translate-icon',
     HOVER_TOOLTIP: 'hover-translate-tooltip',
+    NOTICE_TOAST: 'ait-notice-toast',
   };
 
   ns.state = {
@@ -25,7 +26,8 @@ globalThis.AITranslator = globalThis.AITranslator || {};
     return Boolean(
       el.closest(`#${ns.UI_IDS.RESULT_POPUP}`) ||
       el.closest(`#${ns.UI_IDS.SELECT_ICON}`) ||
-      el.closest(`#${ns.UI_IDS.HOVER_TOOLTIP}`)
+      el.closest(`#${ns.UI_IDS.HOVER_TOOLTIP}`) ||
+      el.closest(`#${ns.UI_IDS.NOTICE_TOAST}`)
     );
   };
 })(globalThis.AITranslator);

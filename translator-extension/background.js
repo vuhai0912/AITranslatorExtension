@@ -1,5 +1,6 @@
 import { registerContextMenu, handleContextMenuClick } from './background/context-menu.js';
 import { registerMessageRouter } from './background/message-router.js';
+import { registerPageTranslationHandlers } from './background/page-translation-orchestrator.js';
 import { getOrIssueInstallToken } from './background/install-token-store.js';
 
 // Service worker entry point (ES module). Listeners are registered at the top
@@ -24,3 +25,4 @@ chrome.runtime.onInstalled.addListener((details) => {
 chrome.contextMenus.onClicked.addListener(handleContextMenuClick);
 
 registerMessageRouter();
+registerPageTranslationHandlers();

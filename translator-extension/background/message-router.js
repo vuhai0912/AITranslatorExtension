@@ -1,4 +1,5 @@
 import { translateText } from './translation-api-client.js';
+import { localizedErrorMessage } from './localized-error-message.js';
 
 // Routes runtime messages from content scripts, popup, and side panel.
 //   { action: 'translate', text, position }      -> result pushed back to the tab (showTranslation / translationFailed)
@@ -45,6 +46,7 @@ async function handleTranslateSelection(message, sender) {
       action: 'translationFailed',
       code: error.code || 'UNKNOWN',
       retryAfterSeconds: error.retryAfterSeconds,
+      userMessage: await localizedErrorMessage(error),
     });
   }
 }

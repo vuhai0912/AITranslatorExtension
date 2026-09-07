@@ -40,6 +40,7 @@
 | **🖱️ Dịch Khi Hover** | Di chuột qua văn bản để xem bản dịch tức thì trong tooltip |
 | **📝 Dịch Khi Bôi Đen** | Chọn văn bản và nhấp vào biểu tượng dịch để xem bản dịch đầy đủ |
 | **🧾 Khung Dịch Văn Bản** | Mở Side Panel từ popup, gõ hoặc dán văn bản (tối đa 5000 ký tự), tự phát hiện ngôn ngữ nguồn, Ctrl+Enter để dịch, sao chép, đảo chiều |
+| **📄 Dịch Cả Trang** | Nút "Dịch trang này" trong popup: song ngữ (bản dịch dưới từng đoạn) hoặc thay thế tại chỗ, ưu tiên vùng đang xem và nội dung chính, dịch cả iframe, nội dung tải thêm và thuộc tính (alt, title, placeholder). AI bám thuật ngữ nhờ "hồ sơ trang" lập một lần cho mỗi trang. Nút "Hiện bản gốc" khôi phục tức thì |
 | **🌍 Hỗ Trợ 50+ Ngôn Ngữ** | Dịch sang/từ hơn 50 ngôn ngữ phổ biến trên thế giới |
 | **🎨 Chế Độ Tối/Sáng** | Hỗ trợ Dark Mode và Light Mode theo sở thích |
 | **🇻🇳 UI Tiếng Việt** | Giao diện hoàn toàn bằng tiếng Việt (có thể chuyển sang tiếng Anh) |
@@ -202,7 +203,8 @@ AITranslatorExtension/
     │   ├── translation-api-client.js # Gọi API kèm X-Install-Token, tự xin lại token khi 401
     │   ├── translation-api-error.js
     │   ├── context-menu.js         # Menu chuột phải
-    │   └── message-router.js       # Định tuyến message từ content/popup
+    │   ├── message-router.js       # Định tuyến message từ content/popup
+    │   └── page-translation-orchestrator.js  # Trạng thái dịch trang theo tab, badge, proxy tới server
     ├── 📁 content/                 # Content scripts, nạp theo thứ tự trong manifest
     │   ├── translation-namespace-and-ui-guards.js  # Namespace chung globalThis.AITranslator
     │   ├── spinner-styles.js
@@ -211,7 +213,19 @@ AITranslatorExtension/
     │   ├── hover-translate.js
     │   ├── select-translate-icon.js
     │   ├── translation-result-popup.js
-    │   └── runtime-message-listener.js
+    │   ├── runtime-message-listener.js
+    │   └── page-translation/       # Dịch cả trang (chạy trong mọi frame)
+    │       ├── page-translation-node-rules.js   # Tag bỏ qua / inline / atomic
+    │       ├── inline-placeholder-codec.js      # <i1>...</i1> cho markup inline
+    │       ├── dom-segmenter.js                 # Cắt trang thành đoạn, tách câu khi quá dài
+    │       ├── page-context-collector.js        # title/meta/heading/trích đoạn cho hồ sơ trang
+    │       ├── translation-batch-planner.js, translation-cache.js
+    │       ├── viewport-priority-scheduler.js   # Nhìn thấy trước, nội dung chính trước, trần ký tự/trang
+    │       ├── translation-renderer.js          # Song ngữ / thay thế / khôi phục
+    │       ├── dynamic-content-observer.js      # MutationObserver cho SPA
+    │       ├── attribute-translator.js          # alt, title, placeholder, aria-label, value
+    │       ├── page-translation-styles.js
+    │       └── page-translation-controller.js   # Điều phối per frame, message với background
     ├── 📁 sidepanel/               # Khung dịch văn bản (Side Panel, Chrome 116+)
     │   ├── side-panel.html / .css / .js
     │   ├── side-panel-language-detection.js  # chrome.i18n.detectLanguage, offline
@@ -364,8 +378,10 @@ Extension xử lý các trường hợp lỗi sau:
 
 | Lỗi | Xử Lý |
 |-----|-------|
-| **Mạng không ổn định** | Ẩn tooltip/spinner, không hiển thị lỗi |
-| **API trả về lỗi** | Gửi message `translationFailed`, ẩn spinner |
+| **Mạng không ổn định (hover)** | Ẩn tooltip, không hiển thị lỗi |
+| **Bôi đen / menu chuột phải lỗi** | Ẩn spinner, hiện hộp thông báo góc dưới trang bằng ngôn ngữ UI (ví dụ "Bạn dịch hơi nhiều, thử lại sau 20 giây.") |
+| **Dịch cả trang bị giới hạn (429) hoặc lỗi mạng** | Hộp thông báo trong trang, popup hiện dòng lỗi và "Tạm dừng vì giới hạn, tiếp tục sau N giây"; scheduler tự gửi lại batch sau thời gian server báo, tối đa 3 lần |
+| **Khung dịch văn bản lỗi** | Banner đỏ với thông báo theo mã lỗi (mạng, quá dài, giới hạn, hết hạn mức ký tự) |
 | **Văn bản quá dài** | Giới hạn 249 ký tự cho hover translate |
 | **Ngôn ngữ nguồn = đích** | Không hiển thị tooltip (tránh dịch thừa) |
 | **Facebook blocked** | Tự động tắt hover translate trên facebook.com |

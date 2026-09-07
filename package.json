@@ -11,5 +11,8 @@
   "scripts": {
     "test": "node --test \"tests/**/*.test.js\"",
     "check": "node scripts/syntax-check-extension-sources.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^30.0.1"
   }
 }

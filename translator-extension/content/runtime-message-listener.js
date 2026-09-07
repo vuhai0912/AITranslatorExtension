@@ -9,6 +9,7 @@
     } else if (message.action === 'translationFailed') {
       ns.removeTranslateIcon();
       ns.state.translationInProgress = false;
+      if (message.userMessage && typeof ns.showInPageNotice === 'function') ns.showInPageNotice(message.userMessage);
     }
   });
 })(globalThis.AITranslator);

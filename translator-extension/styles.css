@@ -571,3 +571,63 @@ button:active {
 .side-panel-hint.hidden {
     display: none;
 }
+
+/* Translate this page (popup) */
+.page-translate {
+    margin-bottom: 18px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.page-translate > label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--text-color);
+    font-size: 14px;
+}
+
+.page-translate-mode {
+    display: flex;
+    gap: 16px;
+    margin: 10px 0 12px;
+    font-size: 13px;
+    color: var(--text-color);
+}
+
+.page-translate-mode label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}
+
+.page-translate-mode input {
+    accent-color: var(--primary-color);
+}
+
+#translatePageBtn:disabled {
+    opacity: 0.55;
+    cursor: default;
+    transform: none;
+    filter: none;
+}
+
+.page-translate-status {
+    margin-top: 8px;
+    min-height: 16px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--text-muted);
+}
+
+.page-translate-error {
+    margin-top: 6px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--danger-text);
+}
+
+.page-translate-error.hidden {
+    display: none;
+}
