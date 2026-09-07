@@ -1,0 +1,6 @@
+# --- Supply-chain hardening (pnpm v11) ---
+# No runtime dependencies yet: tests use Node's built-in test runner. These
+# settings apply as soon as a dev dependency (e.g. jsdom) is added.
+minimumReleaseAge: 1440
+strictPeerDependencies: false
+auditLevel: moderate

@@ -1,0 +1,47 @@
+/* Shared light/dark palette for every extension page (popup, side panel).
+   Pages switch theme by setting data-theme="dark" on <body>. */
+:root {
+    /* Light theme - refined indigo/violet accent + neutral slate */
+    --bg-color: #ffffff;
+    --text-color: #1e293b;
+    --text-muted: #64748b;
+    --primary-color: #4f46e5;
+    --primary-dark: #4338ca;
+    --primary-darker: #3730a3;
+    --secondary-color: #f8fafc;
+    --border-color: #e2e8f0;
+    --input-border: #cbd5e1;
+    --input-bg: #ffffff;
+    --card-shadow: 0 10px 30px rgba(2, 6, 23, 0.12);
+    --header-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    --accent-glow: rgba(79, 70, 229, 0.25);
+    --scrollbar-track: #f1f5f9;
+    --scrollbar-thumb: #cbd5e1;
+    --hover-overlay: rgba(255, 255, 255, 0.2);
+    --danger-bg: #fef2f2;
+    --danger-text: #b91c1c;
+    --danger-border: #fecaca;
+}
+
+/* Dark theme variables */
+body[data-theme="dark"] {
+    --bg-color: #0f172a;
+    --text-color: #e2e8f0;
+    --text-muted: #94a3b8;
+    --primary-color: #818cf8;
+    --primary-dark: #6366f1;
+    --primary-darker: #4f46e5;
+    --secondary-color: #1e293b;
+    --border-color: #334155;
+    --input-border: #334155;
+    --input-bg: #1e293b;
+    --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    --header-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    --accent-glow: rgba(129, 140, 248, 0.35);
+    --scrollbar-track: #1e293b;
+    --scrollbar-thumb: #475569;
+    --hover-overlay: rgba(129, 140, 248, 0.2);
+    --danger-bg: #3f1d1d;
+    --danger-text: #fca5a5;
+    --danger-border: #7f1d1d;
+}

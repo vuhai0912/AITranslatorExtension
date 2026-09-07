@@ -1,3 +1,7 @@
 "target/" 
 ".idea/" 
 "*.class" 
+
+# Node tooling (tests, scripts)
+node_modules/
+.pnpm-store/

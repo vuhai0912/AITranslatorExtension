@@ -162,63 +162,8 @@
             <div class="language-selector">
                 <label for="targetLanguage" data-vi="Dịch sang:" data-en="Translate to:"></label>
                 <div class="select-wrapper">
-                    <select id="targetLanguage">
-                        <option value="vi" data-name="Vietnamese">Tiếng Việt</option>
-                        <option value="en" data-name="English">English</option>
-                        <option value="zh-TW" data-name="Traditional Chinese">繁體中文 (Traditional Chinese)</option>
-                        <option value="zh-CN" data-name="Simplified Chinese">中文 (Simplified Chinese)</option>
-                        <option value="ko" data-name="Korean">한국어 (Korean)</option>
-                        <option value="ru" data-name="Russian">Русский (Russian)</option>
-                        <option value="ja" data-name="Japanese">日本語 (Japanese)</option>
-                        <option value="th" data-name="Thai">ไทย (Thai)</option>
-                        <option value="lo" data-name="Lao">ລາວ (Lao)</option>
-                        <option value="km" data-name="Khmer">ភាសាខ្មែរ (Khmer)</option>
-                        <option value="af" data-name="Afrikaans">Afrikaans</option>
-                        <option value="ar" data-name="Arabic">العربية (Arabic)</option>
-                        <option value="bn" data-name="Bengali">বাংলা (Bengali)</option>
-                        <option value="bg" data-name="Bulgarian">Български (Bulgarian)</option>
-                        <option value="cs" data-name="Czech">Čeština (Czech)</option>
-                        <option value="da" data-name="Danish">Dansk (Danish)</option>
-                        <option value="de" data-name="German">Deutsch (German)</option>
-                        <option value="el" data-name="Greek">Ελληνικά (Greek)</option>
-                        <option value="es" data-name="Spanish">Español (Spanish)</option>
-                        <option value="et" data-name="Estonian">Eesti (Estonian)</option>
-                        <option value="fa" data-name="Persian">فارسی (Persian)</option>
-                        <option value="fi" data-name="Finnish">Suomi (Finnish)</option>
-                        <option value="fr" data-name="French">Français (French)</option>
-                        <option value="he" data-name="Hebrew">עברית (Hebrew)</option>
-                        <option value="hi" data-name="Hindi">हिन्दी (Hindi)</option>
-                        <option value="hr" data-name="Croatian">Hrvatski (Croatian)</option>
-                        <option value="hu" data-name="Hungarian">Magyar (Hungarian)</option>
-                        <option value="id" data-name="Indonesian">Bahasa Indonesia</option>
-                        <option value="it" data-name="Italian">Italiano (Italian)</option>
-                        <option value="lt" data-name="Lithuanian">Lietuvių (Lithuanian)</option>
-                        <option value="lv" data-name="Latvian">Latviešu (Latvian)</option>
-                        <option value="ms" data-name="Malay">Bahasa Melayu</option>
-                        <option value="mt" data-name="Maltese">Malti (Maltese)</option>
-                        <option value="my" data-name="Burmese">မြန်မာစာ (Burmese)</option>
-                        <option value="nl" data-name="Dutch">Nederlands (Dutch)</option>
-                        <option value="no" data-name="Norwegian">Norsk (Norwegian)</option>
-                        <option value="pa" data-name="Punjabi">ਪੰਜਾਬੀ (Punjabi)</option>
-                        <option value="pl" data-name="Polish">Polski (Polish)</option>
-                        <option value="pt" data-name="Portuguese">Português (Portuguese)</option>
-                        <option value="ro" data-name="Romanian">Română (Romanian)</option>
-                        <option value="si" data-name="Sinhala">සිංහල (Sinhala)</option>
-                        <option value="sk" data-name="Slovak">Slovenčina (Slovak)</option>
-                        <option value="sl" data-name="Slovene">Slovenščina (Slovene)</option>
-                        <option value="sr" data-name="Serbian">Српски (Serbian)</option>
-                        <option value="sv" data-name="Swedish">Svenska (Swedish)</option>
-                        <option value="sw" data-name="Swahili">Kiswahili (Swahili)</option>
-                        <option value="ku" data-name="Kurdish">Kurdî (Kurdish)</option>
-                        <option value="ta" data-name="Tamil">தமிழ் (Tamil)</option>
-                        <option value="te" data-name="Telugu">తెలుగు (Telugu)</option>
-                        <option value="fil" data-name="Filipino">Filipino</option>
-                        <option value="tr" data-name="Turkish">Türkçe (Turkish)</option>
-                        <option value="uk" data-name="Ukrainian">Українська (Ukrainian)</option>
-                        <option value="ur" data-name="Urdu">اردو (Urdu)</option>
-                        <option value="hmn" data-name="Hmong">Hmong</option>
-                        <option value="ml" data-name="Malayalam">മലയാളം (Malayalam)</option>
-                    </select>
+                    <!-- Options are rendered from shared/supported-languages.js -->
+                    <select id="targetLanguage"></select>
                 </div>
 
                 <div class="checkbox-wrapper-46">
@@ -244,6 +189,18 @@
 
             </div>
 
+            <div class="side-panel-launch">
+                <button id="openSidePanel" class="secondary-button" type="button">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="16" rx="2" />
+                        <path d="M15 4v16" />
+                    </svg>
+                    <span data-vi="Mở khung dịch văn bản" data-en="Open text translator"></span>
+                </button>
+                <p id="sidePanelHint" class="side-panel-hint hidden"
+                    data-vi="Cần Chrome 116 trở lên để mở khung dịch." data-en="Chrome 116 or newer is required for the side panel."></p>
+            </div>
+
             <div class="instructions">
                 <p data-vi="Chọn văn bản và nhấp vào biểu tượng dịch để dịch tức thì"
                     data-en="Select text and click on the translate icon for instant translation"></p>
@@ -257,7 +214,7 @@
                 data-en="Settings saved successfully"></p>
         </div>
     </div>
-    <script src="popup.js"></script>
+    <script type="module" src="popup.js"></script>
 </body>
 
 </html>

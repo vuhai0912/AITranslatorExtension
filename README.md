@@ -39,6 +39,7 @@
 |-----------|-------|
 | **🖱️ Dịch Khi Hover** | Di chuột qua văn bản để xem bản dịch tức thì trong tooltip |
 | **📝 Dịch Khi Bôi Đen** | Chọn văn bản và nhấp vào biểu tượng dịch để xem bản dịch đầy đủ |
+| **🧾 Khung Dịch Văn Bản** | Mở Side Panel từ popup, gõ hoặc dán văn bản (tối đa 5000 ký tự), tự phát hiện ngôn ngữ nguồn, Ctrl+Enter để dịch, sao chép, đảo chiều |
 | **🌍 Hỗ Trợ 50+ Ngôn Ngữ** | Dịch sang/từ hơn 50 ngôn ngữ phổ biến trên thế giới |
 | **🎨 Chế Độ Tối/Sáng** | Hỗ trợ Dark Mode và Light Mode theo sở thích |
 | **🇻🇳 UI Tiếng Việt** | Giao diện hoàn toàn bằng tiếng Việt (có thể chuyển sang tiếng Anh) |
@@ -211,11 +212,30 @@ AITranslatorExtension/
     │   ├── select-translate-icon.js
     │   ├── translation-result-popup.js
     │   └── runtime-message-listener.js
+    ├── 📁 sidepanel/               # Khung dịch văn bản (Side Panel, Chrome 116+)
+    │   ├── side-panel.html / .css / .js
+    │   ├── side-panel-language-detection.js  # chrome.i18n.detectLanguage, offline
+    │   └── side-panel-draft-store.js         # Lưu draft vào chrome.storage.session
+    ├── 📁 shared/                  # Dùng chung cho popup + side panel (ES module)
+    │   ├── supported-languages.js  # Danh sách 55 ngôn ngữ (nguồn duy nhất)
+    │   ├── language-select-renderer.js
+    │   ├── translation-error-messages.js     # Thông báo lỗi VI/EN theo mã lỗi server
+    │   ├── ui-theme-and-language.js
+    │   └── theme-variables.css     # Bảng màu sáng/tối
     ├── 📄 popup.html               # Giao diện popup khi click icon
-    ├── 📄 popup.js                 # Logic cho popup
+    ├── 📄 popup.js                 # Logic cho popup (ES module)
     ├── 📄 styles.css               # Styles cho popup
     ├── 📁 _locales/                # Tên/mô tả theo ngôn ngữ (en, vi)
     └── 🖼️ icon.png                 # Logo của extension (16x16, 48x48, 128x128)
+```
+
+### Kiểm thử
+
+Thư mục gốc repo có `package.json` chỉ để chạy tool (không có dependency):
+
+```bash
+node --test "tests/**/*.test.js"      # unit test các module thuần (node:test)
+node scripts/syntax-check-extension-sources.mjs   # parse toàn bộ JS + manifest
 ```
 
 ### Chi Tiết Các File
