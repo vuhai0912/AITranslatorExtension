@@ -19,15 +19,20 @@ globalThis.AITranslator = globalThis.AITranslator || {};
   };
 
   // True when an element (or the parent of a text node) is part of our own UI
-  // (result popup, select icon, hover tooltip), so hover/select ignore it.
+  // (result popup, select icon, hover tooltip, notice, bilingual translation
+  // blocks), so hover/select never translate our own output.
+  const OWN_UI_SELECTOR = [
+    `#${ns.UI_IDS.RESULT_POPUP}`,
+    `#${ns.UI_IDS.SELECT_ICON}`,
+    `#${ns.UI_IDS.HOVER_TOOLTIP}`,
+    `#${ns.UI_IDS.NOTICE_TOAST}`,
+    '.ait-translation-block',
+    '[data-ait-ignore]',
+  ].join(', ');
+
   ns.isWithinTranslationUI = function isWithinTranslationUI(element) {
     const el = element instanceof Element ? element : element?.parentElement;
     if (!el) return false;
-    return Boolean(
-      el.closest(`#${ns.UI_IDS.RESULT_POPUP}`) ||
-      el.closest(`#${ns.UI_IDS.SELECT_ICON}`) ||
-      el.closest(`#${ns.UI_IDS.HOVER_TOOLTIP}`) ||
-      el.closest(`#${ns.UI_IDS.NOTICE_TOAST}`)
-    );
+    return Boolean(el.closest(OWN_UI_SELECTOR));
   };
 })(globalThis.AITranslator);

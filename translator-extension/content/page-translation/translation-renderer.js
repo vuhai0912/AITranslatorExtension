@@ -7,6 +7,10 @@
 (function (ns) {
   const pt = ns.pageTranslation = ns.pageTranslation || {};
   const BLOCK_CLASS = 'ait-translation-block';
+  // Labels up to this length inside flex/grid items (menu links, toolbar
+  // buttons, tags) are swapped in place even in bilingual mode: a horizontal
+  // menu has no room for a second line and a doubled label wraps the bar.
+  const COMPACT_LABEL_MAX_CHARS = 40;
 
   pt.createTranslationRenderer = function createTranslationRenderer({ mode = 'bilingual' } = {}) {
     let translatedNodes = new WeakSet();
@@ -44,6 +48,18 @@
       return { parent: last.parentNode || segment.container, anchor: last.nextSibling };
     }
 
+    function isCompactLabel(segment) {
+      const { parent } = insertionPoint(segment);
+      if (!parent || parent.nodeType !== 1 || !pt.isFlexOrGridItem(parent)) return false;
+      return pt.stripPlaceholderTags(segment.text).trim().length <= COMPACT_LABEL_MAX_CHARS;
+    }
+
+    // Inside an inline container (a link in a sentence) the translation stays
+    // on the same line; the CSS reads this flag.
+    function rendersInline(parent) {
+      return Boolean(parent) && parent.nodeType === 1 && pt.isInlineElement(parent);
+    }
+
     function renderBilingual(segment, translation) {
       const block = documentOf(segment).createElement('span');
       block.className = BLOCK_CLASS;
@@ -52,6 +68,7 @@
       block.setAttribute('translate', 'no');
       block.appendChild(buildContent(segment, translation));
       const { parent, anchor } = insertionPoint(segment);
+      if (rendersInline(parent)) block.setAttribute('data-ait-inline', '');
       parent.insertBefore(block, anchor);
       insertedBlocks.push(block);
     }
@@ -72,7 +89,7 @@
       markNodes(segment.nodes);
       translatedCount += 1;
       if (translation.skipped) return;
-      if (mode === 'replace') renderReplace(segment, translation);
+      if (mode === 'replace' || isCompactLabel(segment)) renderReplace(segment, translation);
       else renderBilingual(segment, translation);
     }
 

@@ -4,7 +4,7 @@
     "description": "Tên extension hiển thị trên Chrome Web Store và thanh công cụ trình duyệt."
   },
   "extensionDescription": {
-    "message": "Dịch nhanh văn bản với AI. Hover để dịch tức thì, bôi đen để dịch nhanh, hỗ trợ UI Tiếng Việt & Dark Mode.",
+    "message": "Dịch nhanh văn bản với AI. Hover, bôi đen hoặc dịch cả trang song ngữ. 50+ ngôn ngữ, Dark Mode, khung dịch bên.",
     "description": "Mô tả ngắn hiển thị trên Chrome Web Store (tối đa 132 ký tự)."
   },
   "actionTitle": {

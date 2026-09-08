@@ -20,6 +20,8 @@
   ]);
   const OWN_UI_SELECTOR = '#ai-translation, #translate-icon, #hover-translate-tooltip, .ait-translation-block, [data-ait-ignore]';
   const LETTER_RE = /\p{L}/u;
+  const INLINE_DISPLAY_RE = /^(inline|contents|ruby)/;
+  const FLEX_OR_GRID_DISPLAY_RE = /^(inline-)?(flex|grid)$/;
 
   function tagOf(element) {
     return element && element.tagName ? element.tagName.toUpperCase() : '';
@@ -29,25 +31,49 @@
     return LETTER_RE.test(text || '');
   };
 
-  // Elements whose whole subtree stays untouched (code blocks, forms, hidden
-  // content, opt-outs via translate="no" / .notranslate, our own UI).
+  // Elements whose whole subtree stays untouched (code blocks, forms,
+  // opt-outs via translate="no" / .notranslate, our own UI). Hidden content
+  // (display:none, hidden, aria-hidden) is translated on purpose: carousels
+  // and tabs reveal it later by toggling attributes, which no observer sees.
   pt.isSkippedSubtree = function isSkippedSubtree(element) {
     if (!element || element.nodeType !== 1) return false;
     if (SKIP_SUBTREE_TAGS.has(tagOf(element))) return true;
     if (element.getAttribute('translate') === 'no') return true;
-    if (element.getAttribute('aria-hidden') === 'true') return true;
     if (element.classList.contains('notranslate')) return true;
-    if (element.hasAttribute('hidden')) return true;
     const editable = element.getAttribute('contenteditable');
     if (editable !== null && editable !== 'false') return true;
     if (typeof element.matches === 'function' && element.matches(OWN_UI_SELECTOR)) return true;
     return false;
   };
 
+  function computedDisplay(element) {
+    const view = element.ownerDocument && element.ownerDocument.defaultView;
+    if (!view || typeof view.getComputedStyle !== 'function') return '';
+    try {
+      return view.getComputedStyle(element).display || '';
+    } catch (_error) {
+      return '';
+    }
+  }
+
+  // CSS lays out every child of a flex or grid container as a block,
+  // whatever its tag (menu links, toolbar buttons).
+  pt.isFlexOrGridItem = function isFlexOrGridItem(element) {
+    const parent = element && element.parentElement;
+    return Boolean(parent) && FLEX_OR_GRID_DISPLAY_RE.test(computedDisplay(parent));
+  };
+
+  // Inline by tag unless CSS makes the element a block (a headline link with
+  // display:block, a flex item). Unknown or "none" keeps the tag rule so a
+  // hidden <a> inside a sentence still travels with its run.
   pt.isInlineElement = function isInlineElement(node) {
     if (!node || node.nodeType !== 1) return false;
     const tag = tagOf(node);
-    return INLINE_WRAPPER_TAGS.has(tag) || ATOMIC_INLINE_TAGS.has(tag);
+    if (!INLINE_WRAPPER_TAGS.has(tag) && !ATOMIC_INLINE_TAGS.has(tag)) return false;
+    if (pt.isFlexOrGridItem(node)) return false;
+    const display = computedDisplay(node);
+    if (!display || display === 'none') return true;
+    return INLINE_DISPLAY_RE.test(display);
   };
 
   // Inline elements passed through translation as opaque placeholders.

@@ -20,8 +20,7 @@
   border-left-style: dashed;
   opacity: 0.85;
 }
-a > .ait-translation-block, button > .ait-translation-block, label > .ait-translation-block,
-span > .ait-translation-block, strong > .ait-translation-block, em > .ait-translation-block {
+.ait-translation-block[data-ait-inline] {
   display: inline;
   margin: 0 0 0 0.4em;
   padding: 0;

@@ -47,6 +47,47 @@ test('bilingual mode renders loose runs right after the run, not at the end of t
   assert.equal(block.nextSibling.tagName, 'P');
 });
 
+test('blocks inside inline containers are marked inline; block containers are not', () => {
+  const { document, pt, segments } = setup('<body><p id="p">Paragraph text</p><div><a id="lone" href="/x">Only link text</a></div></body>');
+  const renderer = pt.createTranslationRenderer({ mode: 'bilingual' });
+  for (const segment of segments) renderer.render(segment, { text: `T ${segment.text}`, source: 'ai' });
+
+  const inParagraph = document.querySelector('#p > .ait-translation-block');
+  const inLink = document.querySelector('#lone > .ait-translation-block');
+  assert.ok(inParagraph && inLink, 'both blocks inserted');
+  assert.equal(inParagraph.hasAttribute('data-ait-inline'), false);
+  assert.equal(inLink.hasAttribute('data-ait-inline'), true);
+});
+
+test('a link laid out as a block (headline) gets a block translation, not an inline one', () => {
+  const { document, pt, segments } = setup('<body><h2><a id="h" style="display: block" href="/x">Headline text</a></h2></body>');
+  const renderer = pt.createTranslationRenderer({ mode: 'bilingual' });
+  renderer.render(segments[0], { text: 'Tiêu đề', source: 'ai' });
+
+  const block = document.querySelector('#h > .ait-translation-block');
+  assert.ok(block);
+  assert.equal(block.hasAttribute('data-ait-inline'), false);
+});
+
+test('bilingual mode swaps short labels in flex/grid items in place (menus cannot hold two lines) and restores them', () => {
+  const long = 'A rather long description sentence that clearly is not a menu label at all.';
+  const { document, pt, segments } = setup(`<body><nav style="display: flex"><a id="short" href="/a">Economy</a><div id="long">${long}</div></nav></body>`);
+  const renderer = pt.createTranslationRenderer({ mode: 'bilingual' });
+  for (const segment of segments) renderer.render(segment, { text: `T ${segment.text}`, source: 'ai' });
+
+  const short = document.getElementById('short');
+  assert.equal(short.textContent, 'T Economy');
+  assert.equal(short.querySelector('.ait-translation-block'), null);
+  assert.ok(renderer.isTranslatedNode(short.firstChild), 'replacement text is marked so rescans skip it');
+  const longBlock = document.querySelector('#long > .ait-translation-block');
+  assert.ok(longBlock, 'longer text keeps its own bilingual line');
+  assert.equal(longBlock.hasAttribute('data-ait-inline'), false);
+
+  renderer.restoreAll();
+  assert.equal(short.textContent, 'Economy');
+  assert.equal(document.querySelector('.ait-translation-block'), null);
+});
+
 test('placeholder mismatch falls back to plain text without tags', () => {
   const { document, pt, segments } = setup(PAGE);
   const renderer = pt.createTranslationRenderer({ mode: 'bilingual' });

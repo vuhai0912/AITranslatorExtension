@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.3.2-blue.svg" alt="Version">
+  <img src="https://img.shields.io/badge/version-1.5.0-blue.svg" alt="Version">
   <img src="https://img.shields.io/badge/manifest-v3-green.svg" alt="Manifest V3">
   <img src="https://img.shields.io/badge/license-MIT-orange.svg" alt="License">
 </p>
@@ -175,6 +175,8 @@ Khi di chuột qua văn bản tiếng nước ngoài, tooltip hiển thị bản
 | **Dịch sang** | Ngôn ngữ đích cho bản dịch | Tiếng Việt |
 | **Tra cứu khi di chuột** | Bật/tắt tính năng hover translate | Tắt |
 | **Tắt dịch trên trang này** | Chặn hover translate trên trang hiện tại | Tắt |
+| **Dịch trang này sang** | Ngôn ngữ đích riêng cho dịch cả trang (nhớ lần chọn cuối) | Theo "Dịch sang" |
+| **Song ngữ / Thay thế** | Bản dịch dưới từng đoạn (nhãn menu ngắn được thay tại chỗ), hoặc thay hẳn văn bản gốc | Song ngữ |
 
 ### API Dịch Thuật
 
@@ -182,8 +184,9 @@ Extension sử dụng 2 nguồn dịch:
 
 | Service | Endpoint | Mô Tả |
 |---------|----------|-------|
-| **Google Translate** | `translate.googleapis.com` | Dùng cho hover translate (miễn phí, nhanh) |
-| **AI Translator** | `translate-api.vuhai.io.vn` | Dùng cho select/context menu translate (dịch bằng AI mới nhất) |
+| **Google Translate** | `translate.googleapis.com` | Dùng cho hover translate (miễn phí, nhanh, gọi thẳng từ content script) |
+| **AI Translator** | `translate-api.vuhai.io.vn/api/translate` | Bôi đen, menu chuột phải, khung dịch văn bản |
+| **AI Translator** | `.../api/page-profile`, `.../api/translate/batch` | Dịch cả trang: hồ sơ trang (glossary) rồi dịch theo batch có kiểm tra |
 
 ---
 

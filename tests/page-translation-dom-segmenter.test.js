@@ -39,6 +39,8 @@ test('splits a page into block-level segments with inline placeholders', () => {
     'Loose text before',
     'Nested paragraph.',
     'loose after',
+    'Hidden text',
+    'Assistive hidden',
     'Item <i1>one</i1>',
     'Item two',
     'Save changes',
@@ -47,7 +49,39 @@ test('splits a page into block-level segments with inline placeholders', () => {
   assert.ok(segments.every((s, i) => s.id === `s${i + 1}`));
   assert.equal(segments[1].container.id, 'run');
   assert.equal(segments[1].nodes.length, document.getElementById('run').childNodes.length);
-  assert.equal(segments[7].container.tagName, 'BUTTON');
+  assert.equal(segments[9].container.tagName, 'BUTTON');
+});
+
+test('hidden and aria-hidden content is translated: carousels and tabs reveal it later without DOM changes', () => {
+  const { segmenter, document } = setup('<body><div class="slide" aria-hidden="true"><h2>Second slide</h2></div><p hidden>Tab two</p></body>');
+
+  const segments = segmenter.collectSegments(document.body);
+
+  assert.deepEqual(Array.from(segments, (s) => s.text), ['Second slide', 'Tab two']);
+});
+
+test('children of a flex or grid container are separate block segments, whatever their tag', () => {
+  const { segmenter, document } = setup(`<body>
+    <nav id="menu" style="display: flex"><a href="/a">Politics &amp; Law</a><a href="/b">Economy</a><span>Sci-Tech</span></nav>
+    <div style="display: inline-grid"><span>One</span><span>Two</span></div>
+  </body>`);
+
+  const segments = segmenter.collectSegments(document.body);
+
+  assert.deepEqual(Array.from(segments, (s) => s.text), ['Politics & Law', 'Economy', 'Sci-Tech', 'One', 'Two']);
+  assert.equal(segments[0].container.tagName, 'A');
+  assert.equal(segments[0].container.parentElement.id, 'menu');
+});
+
+test('an inline tag laid out as a block by CSS starts its own segment; inline-block stays in the run', () => {
+  const { segmenter, document } = setup(`<body>
+    <p>Before <a style="display: block" href="/x">Headline link</a> after</p>
+    <p>Tag <span style="display: inline-block">chip</span> here</p>
+  </body>`);
+
+  const segments = segmenter.collectSegments(document.body);
+
+  assert.deepEqual(Array.from(segments, (s) => s.text), ['Before', 'Headline link', 'after', 'Tag <i1>chip</i1> here']);
 });
 
 test('descends into open shadow roots', () => {

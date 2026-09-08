@@ -1,6 +1,6 @@
 {
   "name": "ai-translator-extension",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "private": true,
   "description": "Dev tooling for the AI Translator Chrome extension (the shippable extension lives in translator-extension/)",
   "type": "module",

@@ -197,13 +197,24 @@
     }
   }
 
+  // Elements reported by the mutation observer: brand new subtrees, or
+  // existing containers whose direct text changed (SPA re-render). Runs that
+  // sit directly inside a changed element are treated as fresh: their old
+  // bilingual block is dropped and they are translated again (unchanged text
+  // comes back from the cache without a request).
   function handleElementsAdded(elements) {
     if (state.status !== 'translated' || !state.scheduler) return;
+    if (!state.mainRoot || !state.mainRoot.isConnected) state.mainRoot = pt.pickMainContentRoot(document);
     const fresh = [];
     for (const element of elements) {
       if (!element.isConnected) continue;
+      if (state.mode === 'bilingual') {
+        for (const child of [...element.children]) {
+          if (child.classList && child.classList.contains('ait-translation-block')) child.remove();
+        }
+      }
       const segments = pt.collectSegments(element, {
-        isNodeTranslated: state.renderer.isTranslatedNode,
+        isNodeTranslated: (node) => node.parentNode !== element && state.renderer.isTranslatedNode(node),
         startIndex: state.segmentCounter,
       });
       state.segmentCounter += segments.length;
@@ -262,7 +273,10 @@
       onProgress: reportProgress,
     });
     state.scheduler.start(segments);
-    state.observer = pt.createDynamicContentObserver({ onElementsAdded: handleElementsAdded });
+    state.observer = pt.createDynamicContentObserver({
+      onElementsAdded: handleElementsAdded,
+      isOwnNode: (node) => Boolean(state.renderer) && state.renderer.isTranslatedNode(node),
+    });
     state.observer.start();
     setTimeout(translateAttributes, ATTRIBUTE_START_DELAY_MS);
     reportProgress();
