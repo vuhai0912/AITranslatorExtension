@@ -4,6 +4,11 @@ import { createPage, runContentScripts } from './helpers/load-content-script-in-
 
 const SCRIPTS = ['content/translation-namespace-and-ui-guards.js', 'content/page-translation/dynamic-content-observer.js'];
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+// Resolves as soon as `batches` reaches `count` (or after 2 s so a failure still reports).
+async function settled(batches, count) {
+  const deadline = Date.now() + 2000;
+  while (batches.length < count && Date.now() < deadline) await wait(10);
+}
 
 function setup(html, options = {}) {
   const dom = createPage(html);
@@ -25,7 +30,7 @@ test('reports newly added elements', async () => {
   const p = document.createElement('p');
   p.textContent = 'Fresh paragraph';
   document.getElementById('m').appendChild(p);
-  await wait(150);
+  await settled(batches, 1);
 
   assert.equal(batches.length, 1);
   assert.deepEqual(batches[0], [p]);
@@ -35,7 +40,7 @@ test('reports the parent element when only a text node changes (SPA re-render)',
   const { document, batches } = setup('<body><main><h1 id="h">Quick Start</h1><p id="p">Old text</p></main></body>');
   document.getElementById('h').firstChild.data = 'Installation';
   document.getElementById('p').replaceChildren(document.createTextNode('Brand new text'));
-  await wait(150);
+  await settled(batches, 1);
 
   assert.equal(batches.length, 1);
   assert.deepEqual(new Set(batches[0].map((el) => el.id)), new Set(['h', 'p']));
@@ -71,7 +76,7 @@ test('ignores nodes the renderer inserted itself (replace mode), but still repor
   assert.equal(batches.length, 0);
 
   document.getElementById('q').appendChild(document.createTextNode(' appended by the page'));
-  await wait(150);
+  await settled(batches, 1);
   assert.equal(batches.length, 1);
   assert.deepEqual(batches[0].map((el) => el.id), ['q']);
 });
@@ -84,7 +89,7 @@ test('coalesces a burst of mutations into one callback and stop() ends reporting
     p.textContent = `Paragraph ${i}`;
     d.appendChild(p);
   }
-  await wait(150);
+  await settled(batches, 1);
   assert.equal(batches.length, 1);
   assert.equal(batches[0].length, 5);
 

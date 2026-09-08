@@ -25,8 +25,10 @@ const FORMALITY_HINTS = { de: 'Use the informal du form throughout, as Google Ch
 function loadEnv(file) {
   const env = {};
   for (const line of readFileSync(file, 'utf8').split(/\r?\n/)) {
-    const match = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
-    if (match) env[match[1]] = match[2].replace(/^["']|["']$/g, '');
+    const match = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)$/);
+    if (!match) continue;
+    const value = match[2].replace(/\s+#.*$/, '').trim(); // drop inline comments and stray spaces
+    env[match[1]] = value.replace(/^(["'])(.*)\1$/, '$2');
   }
   return env;
 }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
@@ -22,15 +22,15 @@
             <section class="card">
                 <h2 class="section-label" data-i18n="options.appearance"></h2>
                 <div class="setting-row">
-                    <span class="setting-title" data-i18n="options.theme"></span>
-                    <div class="segmented segmented-inline" role="radiogroup">
+                    <span class="setting-title" id="themeLabel" data-i18n="options.theme"></span>
+                    <div class="segmented segmented-inline" role="radiogroup" aria-labelledby="themeLabel">
                         <label><input type="radio" name="uiTheme" value="light"><span data-i18n="options.themeLight"></span></label>
                         <label><input type="radio" name="uiTheme" value="dark"><span data-i18n="options.themeDark"></span></label>
                     </div>
                 </div>
                 <div class="setting-row">
                     <div class="setting-text">
-                        <span class="setting-title" data-i18n="options.interfaceLanguage"></span>
+                        <span class="setting-title" id="uiLanguageLabel" data-i18n="options.interfaceLanguage"></span>
                         <p class="hint" data-i18n="options.interfaceLanguageHint"></p>
                     </div>
                     <div id="uiLanguage" class="select-narrow"></div>
@@ -41,7 +41,7 @@
                 <h2 class="section-label" data-i18n="options.translation"></h2>
                 <div class="setting-row">
                     <div class="setting-text">
-                        <span class="setting-title" data-i18n="options.defaultTargetLanguage"></span>
+                        <span class="setting-title" id="targetLanguageLabel" data-i18n="options.defaultTargetLanguage"></span>
                         <p class="hint" data-i18n="options.defaultTargetLanguageHint"></p>
                     </div>
                     <div id="targetLanguage" class="select-narrow"></div>
@@ -55,7 +55,7 @@
                         <span class="setting-title" data-i18n="options.hoverToggle"></span>
                         <p class="hint" data-i18n="options.hoverToggleHint"></p>
                     </div>
-                    <span class="switch"><input type="checkbox" id="hoverTranslate"><span class="track"></span></span>
+                    <span class="switch"><input type="checkbox" role="switch" id="hoverTranslate"><span class="track"></span></span>
                 </label>
                 <div class="blocked-sites">
                     <span class="setting-title" data-i18n="options.blockedSites"></span>

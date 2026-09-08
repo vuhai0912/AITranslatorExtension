@@ -1,5 +1,6 @@
 import { translateText } from './translation-api-client.js';
 import { localizedErrorMessage } from './localized-error-message.js';
+import { SETTINGS_DEFAULTS } from '../shared/settings-store.js';
 
 // Routes runtime messages from content scripts, popup, and side panel.
 //   { action: 'translate', text, position }      -> result pushed back to the tab (showTranslation / translationFailed)
@@ -23,7 +24,7 @@ export function registerMessageRouter() {
 
 async function readTargetLang() {
   const data = await chrome.storage.sync.get(['targetLangCode']);
-  return data.targetLangCode || 'vi';
+  return data.targetLangCode || SETTINGS_DEFAULTS.targetLangCode;
 }
 
 function sendToSenderFrame(sender, payload) {

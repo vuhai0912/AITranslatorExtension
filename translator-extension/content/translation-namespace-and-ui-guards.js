@@ -14,7 +14,6 @@ globalThis.AITranslator = globalThis.AITranslator || {};
 
   ns.state = {
     currentTheme: 'light',
-    currentUILang: 'vi',
     translationInProgress: false, // true while a selection translation request is running
   };
 

@@ -1,6 +1,8 @@
 /* Popup layout. Palette: shared/theme-variables.css, controls: shared/form-controls.css */
 @import url("shared/theme-variables.css");
 @import url("shared/form-controls.css");
+@import url("shared/form-toggles.css");
+@import url("shared/form-feedback.css");
 @import url("shared/language-dropdown.css");
 
 * {
@@ -107,6 +109,10 @@ body {
     height: 16px;
     margin-bottom: 11px;
     color: var(--text-muted);
+}
+
+[dir="rtl"] .lang-pair-arrow {
+    transform: scaleX(-1);
 }
 
 .page-card .segmented {

@@ -28,7 +28,8 @@ function normalizeValue(key, value) {
     return value.filter((site) => typeof site === 'string' && site.trim()).map((site) => site.trim());
   }
   if (key === 'targetLangCode') {
-    return typeof value === 'string' && value.trim() ? value.trim() : SETTINGS_DEFAULTS.targetLangCode;
+    const language = typeof value === 'string' ? findLanguageByCode(value.trim()) : null;
+    return language ? language.code : SETTINGS_DEFAULTS.targetLangCode;
   }
   return value;
 }
@@ -47,14 +48,12 @@ export function createSettingsStore({ area, onChanged }) {
     return normalizeSettings(await read(SETTINGS_KEYS));
   }
 
-  // Writes the known keys of `patch`, normalized. targetLangName (English
-  // name, read by older code paths) always follows targetLangCode.
+  // Writes the known keys of `patch`, normalized.
   async function save(patch) {
     const items = {};
     for (const key of SETTINGS_KEYS) {
       if (!(key in patch)) continue;
       items[key] = normalizeValue(key, patch[key]);
-      if (key === 'targetLangCode') items.targetLangName = (findLanguageByCode(items[key]) || {}).name || '';
     }
     if (Object.keys(items).length > 0) await write(items);
     return items;

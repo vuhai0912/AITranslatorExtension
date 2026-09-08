@@ -248,6 +248,9 @@ AITranslatorExtension/
     │   ├── translation-error-messages.js     # Thông báo lỗi VI/EN theo mã lỗi server
     │   ├── ui-theme-and-language.js
     │   ├── settings-store.js       # Đọc/ghi/validate cài đặt trong chrome.storage.sync
+    │   ├── language-dropdown-panel-placement.js  # Định vị bảng chọn trong viewport
+    │   ├── form-feedback.css       # Chip, hint, dòng trạng thái/lỗi, toast
+    │   ├── form-toggles.css        # Segmented control, công tắc
     │   ├── i18n.js                 # Nạp locales/<code>.json, t(key, params), điền data-i18n
     │   ├── ui-languages.js         # 21 ngôn ngữ giao diện, chuẩn hoá mã, RTL
     │   ├── theme-variables.css     # Bảng màu sáng/tối
@@ -257,7 +260,7 @@ AITranslatorExtension/
     ├── 📄 styles.css               # Bố cục popup
     ├── 📄 options.html / .css / .js  # Trang Cài đặt (options_ui, mở trong tab)
     ├── 📁 locales/                 # Từ điển giao diện: en.json (gốc), vi.json (viết tay), 19 file sinh bằng model
-    ├── 📁 _locales/                # Tên/mô tả theo ngôn ngữ (en, vi)
+    ├── 📁 _locales/                # Tên/mô tả trên Store cho 20 locale Chrome hỗ trợ (zh-HK không có thư mục riêng)
     └── 🖼️ icon.png                 # Logo của extension (16x16, 48x48, 128x128)
 ```
 
@@ -286,7 +289,7 @@ node scripts/review-locale-catalogs.mjs --only ja,ko [--dry-run]         # model
 | File | Chức Năng |
 |------|-----------|
 | **manifest.json** | Cấu hình extension: permissions, scripts, icons, version |
-| **background.js** + `background/` | Service worker: context menu, gọi API dịch có install token, gửi kết quả về content script |
+| **background.js** + `background/` | Service worker: context menu, gọi API dịch có install token, gửi kết quả về content script, tự chèn content script vào tab mở trước khi cập nhật (`content-script-injector.js`) |
 | `content/` | Chạy trên mọi trang web: hover translate, select translate, hiển thị popup kết quả. Các file dùng chung namespace `globalThis.AITranslator` |
 | **popup.html** | Popup: thẻ "Trang này" (ngôn ngữ đích, song ngữ / thay thế, nút dịch), công tắc tra cứu theo trang, icon mở khung dịch và Cài đặt |
 | **popup.js** | Logic popup: đọc cài đặt qua `shared/settings-store.js`, tự lưu khi đổi |

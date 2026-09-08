@@ -1,10 +1,10 @@
 {
   "extensionName": {
-    "message": "AI Translator - Smart AI Translation (Hover, Select, Context Menu)",
+    "message": "AI Translator - Passa il mouse, Seleziona, Pagine",
     "description": "Extension name shown in Chrome Web Store and browser toolbar."
   },
   "extensionDescription": {
-    "message": "Traduzione AI istantanea: al passaggio del mouse, alla selezione o traduci intere pagine in modalità bilingue. Oltre 50 lingue.",
+    "message": "Traduzione AI istantanea: passa il mouse, seleziona o traduci intere pagine in modo bilingue. Oltre 50 lingue.",
     "description": "Short description shown in Chrome Web Store listing (max 132 chars)."
   },
   "actionTitle": {

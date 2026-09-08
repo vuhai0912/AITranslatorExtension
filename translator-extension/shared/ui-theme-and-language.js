@@ -1,5 +1,6 @@
 import { loadCatalog, createTranslator, applyTranslations } from './i18n.js';
 import { isRtlUiLanguage } from './ui-languages.js';
+import { createChromeSettingsStore } from './settings-store.js';
 
 // Applies the user's theme (light/dark) and interface language to an
 // extension page. Elements carrying data-i18n="key" get their text from the
@@ -21,21 +22,26 @@ export async function applyInterfaceLanguage(code, root = document) {
   return t;
 }
 
-// Reads theme + interface language once and follows later changes made in
-// the options page. onChange receives { theme, uiLang, t }.
-export function bindThemeAndLanguage(onChange) {
-  chrome.storage.sync.get(['uiTheme', 'uiLang'], async (data) => {
-    const theme = data.uiTheme || 'light';
-    applyTheme(theme);
-    const t = await applyInterfaceLanguage(data.uiLang);
-    if (onChange) onChange({ theme, uiLang: t.code, t });
+// Applies theme + interface language once (resolves with { theme, uiLang, t })
+// and keeps following changes made in the options page; every later change
+// is delivered to onChange with the same shape. Values come normalized from
+// the settings store.
+export async function bindThemeAndLanguage(onChange) {
+  const store = createChromeSettingsStore();
+  let sequence = 0;
+  const apply = async (settings) => {
+    const current = (sequence += 1);
+    applyTheme(settings.uiTheme);
+    const t = await applyInterfaceLanguage(settings.uiLang);
+    if (current !== sequence) return null; // a newer change already won
+    return { theme: settings.uiTheme, uiLang: t.code, t };
+  };
+  store.onChange(async (patch) => {
+    if (!patch.uiTheme && !patch.uiLang) return;
+    const result = await apply(await store.load());
+    if (result && onChange) onChange(result);
   });
-  chrome.storage.onChanged.addListener(async (changes, area) => {
-    if (area !== 'sync') return;
-    if (changes.uiTheme) applyTheme(changes.uiTheme.newValue);
-    if (changes.uiLang) {
-      const t = await applyInterfaceLanguage(changes.uiLang.newValue);
-      if (onChange) onChange({ theme: changes.uiTheme ? changes.uiTheme.newValue : undefined, uiLang: t.code, t });
-    }
-  });
+  const initial = await apply(await store.load());
+  if (initial && onChange) onChange(initial);
+  return initial;
 }

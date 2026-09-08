@@ -1,31 +1,31 @@
+import { placePanel } from './language-dropdown-panel-placement.js';
+
 // Searchable language picker shared by the popup, the options page and the
 // side panel. Renders into a host element and only touches that element's
-// document, so it also runs under jsdom. The panel is fixed-positioned and
-// sized to the viewport, which keeps it inside the 320px popup window.
+// document, so it also runs under jsdom. Assistive technology sees a button
+// that opens a combobox (the search box) driving a listbox.
 const CHEVRON_SVG =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>';
 const CHECK_SVG =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7" /></svg>';
-const PANEL_MAX_HEIGHT = 300;
-const PANEL_MIN_WIDTH = 240;
-const PANEL_GAP = 6;
-const SEARCH_BLOCK_HEIGHT = 56; // search box + paddings, subtracted from the list height
+let instanceCounter = 0;
 
 // Case- and diacritic-insensitive text for matching ("viet" finds "Tiếng Việt").
 function fold(text) {
   return String(text || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
 }
 
-export function createLanguageDropdown(host, { languages: initialLanguages, value = null, strings = {}, onChange = () => {} }) {
-  let languages = initialLanguages.slice();
+export function createLanguageDropdown(host, { languages: initialLanguages, value = null, strings = {}, labelledBy = null, onChange = () => {} }) {
   const doc = host.ownerDocument;
   const win = doc.defaultView;
+  const idBase = host.id || `lang-dropdown-${(instanceCounter += 1)}`;
   const make = (tag, className) => {
     const element = doc.createElement(tag);
     element.className = className;
     return element;
   };
 
+  let languages = initialLanguages.slice();
   let current = languages.some((l) => l.code === value) ? value : languages[0].code;
   let visible = languages.slice();
   let activeIndex = -1;
@@ -35,19 +35,27 @@ export function createLanguageDropdown(host, { languages: initialLanguages, valu
   host.textContent = '';
   const trigger = make('button', 'lang-dropdown-trigger');
   trigger.type = 'button';
+  trigger.id = `${idBase}-trigger`;
   trigger.setAttribute('aria-haspopup', 'listbox');
   trigger.setAttribute('aria-expanded', 'false');
+  if (labelledBy) trigger.setAttribute('aria-labelledby', `${labelledBy} ${trigger.id}`);
   const label = make('span', 'lang-dropdown-label');
   trigger.append(label);
   trigger.insertAdjacentHTML('beforeend', CHEVRON_SVG);
 
   const panel = make('div', 'lang-dropdown-panel');
   panel.hidden = true;
+  const list = make('ul', 'lang-dropdown-list');
+  list.id = `${idBase}-listbox`;
+  list.setAttribute('role', 'listbox');
+  if (labelledBy) list.setAttribute('aria-labelledby', labelledBy);
   const search = make('input', 'lang-dropdown-search');
   search.type = 'search';
   search.autocomplete = 'off';
-  const list = make('ul', 'lang-dropdown-list');
-  list.setAttribute('role', 'listbox');
+  search.setAttribute('role', 'combobox');
+  search.setAttribute('aria-autocomplete', 'list');
+  search.setAttribute('aria-controls', list.id);
+  search.setAttribute('aria-expanded', 'true');
   const empty = make('div', 'lang-dropdown-empty');
   empty.hidden = true;
   panel.append(search, list, empty);
@@ -56,6 +64,7 @@ export function createLanguageDropdown(host, { languages: initialLanguages, valu
   const items = new Map();
   for (const language of languages) {
     const item = make('li', 'lang-dropdown-option');
+    item.id = `${idBase}-option-${language.code}`;
     item.setAttribute('role', 'option');
     item.dataset.code = language.code;
     item.innerHTML = `<span></span>${CHECK_SVG}`;
@@ -82,9 +91,13 @@ export function createLanguageDropdown(host, { languages: initialLanguages, valu
     activeIndex = index;
     visible.forEach((language, i) => items.get(language.code).classList.toggle('is-active', i === index));
     const active = visible[index];
-    if (active && typeof items.get(active.code).scrollIntoView === 'function') {
-      items.get(active.code).scrollIntoView({ block: 'nearest' });
+    if (!active) {
+      search.removeAttribute('aria-activedescendant');
+      return;
     }
+    const item = items.get(active.code);
+    search.setAttribute('aria-activedescendant', item.id);
+    if (!panel.hidden && typeof item.scrollIntoView === 'function') item.scrollIntoView({ block: 'nearest' });
   }
 
   function filter(query) {
@@ -95,24 +108,6 @@ export function createLanguageDropdown(host, { languages: initialLanguages, valu
     setActive(Math.max(0, visible.findIndex((l) => l.code === current)));
   }
 
-  function place() {
-    const rect = trigger.getBoundingClientRect();
-    const viewportWidth = win.innerWidth || doc.documentElement.clientWidth;
-    const viewportHeight = win.innerHeight || doc.documentElement.clientHeight;
-    const width = Math.min(Math.max(rect.width, PANEL_MIN_WIDTH), viewportWidth - 16);
-    const left = Math.max(8, Math.min(rect.left, viewportWidth - width - 8));
-    const below = viewportHeight - rect.bottom - PANEL_GAP;
-    const above = rect.top - PANEL_GAP;
-    const openUp = below < 180 && above > below;
-    const maxHeight = Math.max(140, Math.min(PANEL_MAX_HEIGHT, (openUp ? above : below) - 4));
-    panel.style.left = `${left}px`;
-    panel.style.width = `${width}px`;
-    panel.style.maxHeight = `${maxHeight}px`;
-    panel.style.top = openUp ? '' : `${rect.bottom + PANEL_GAP}px`;
-    panel.style.bottom = openUp ? `${viewportHeight - rect.top + PANEL_GAP}px` : '';
-    list.style.maxHeight = `${maxHeight - SEARCH_BLOCK_HEIGHT}px`;
-  }
-
   function onOutsideMouseDown(event) {
     if (!host.contains(event.target)) close();
   }
@@ -121,17 +116,17 @@ export function createLanguageDropdown(host, { languages: initialLanguages, valu
   // the trigger instead of closing (Chrome fires resize on the popup as soon
   // as the panel opens).
   function reposition(event) {
-    if (isOpen && !(event && panel.contains(event.target))) place();
+    if (isOpen && !(event && panel.contains(event.target))) placePanel({ trigger, panel, list, win, doc });
   }
 
   function open() {
     if (isOpen) return;
     isOpen = true;
     search.value = '';
-    filter('');
-    panel.hidden = false;
+    panel.hidden = false; // before filter(): scrollIntoView needs a laid-out list
     trigger.setAttribute('aria-expanded', 'true');
-    place();
+    placePanel({ trigger, panel, list, win, doc });
+    filter('');
     search.focus();
     doc.addEventListener('mousedown', onOutsideMouseDown, true);
     win.addEventListener('resize', reposition);
@@ -179,9 +174,6 @@ export function createLanguageDropdown(host, { languages: initialLanguages, valu
     }
   });
 
-  setStrings(strings);
-  renderLabel();
-
   // Swaps labels (same codes) when the interface language changes.
   function setLanguages(next) {
     languages = next.filter((l) => items.has(l.code));
@@ -189,8 +181,13 @@ export function createLanguageDropdown(host, { languages: initialLanguages, valu
     renderLabel();
   }
 
+  setStrings(strings);
+  renderLabel();
+
   return {
     setLanguages,
+    setStrings,
+    close,
     get value() {
       return current;
     },
@@ -199,7 +196,5 @@ export function createLanguageDropdown(host, { languages: initialLanguages, valu
       current = code;
       renderLabel();
     },
-    setStrings,
-    close,
   };
 }

@@ -59,14 +59,21 @@ test('load merges stored values over the defaults', async () => {
   assert.equal('pageTargetLangCode' in settings, false, 'the old page-only language key is no longer part of the settings');
 });
 
-test('save writes only known keys and derives targetLangName from the language list', async () => {
+test('save writes only known keys, normalized', async () => {
   const fake = createFakeStorage();
   const store = createSettingsStore(fake);
 
   const written = await store.save({ targetLangCode: 'ja', uiLang: 'en', bogus: true });
 
-  assert.deepEqual(written, { targetLangCode: 'ja', targetLangName: 'Japanese', uiLang: 'en' });
-  assert.deepEqual(fake.data(), { targetLangCode: 'ja', targetLangName: 'Japanese', uiLang: 'en' });
+  assert.deepEqual(written, { targetLangCode: 'ja', uiLang: 'en' });
+  assert.deepEqual(fake.data(), { targetLangCode: 'ja', uiLang: 'en' });
+});
+
+test('targetLangCode must be one of the supported languages', () => {
+  assert.equal(normalizeSettings({ targetLangCode: 'ja' }).targetLangCode, 'ja');
+  assert.equal(normalizeSettings({ targetLangCode: ' ko ' }).targetLangCode, 'ko');
+  assert.equal(normalizeSettings({ targetLangCode: 'xx-YY' }).targetLangCode, 'vi', 'unknown codes fall back to the default');
+  assert.equal(normalizeSettings({ targetLangCode: 42 }).targetLangCode, 'vi');
 });
 
 test('setSiteBlocked adds and removes a hostname without duplicates', async () => {

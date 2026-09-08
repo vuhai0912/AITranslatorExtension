@@ -4,6 +4,10 @@
 // missing keys are sent. Placeholders like {count} must survive, otherwise
 // the English text is kept for that key and reported.
 //
+// The script talks to the server like the extension does: it presents the
+// unpacked-build extension origin (override with AIT_ORIGIN) and requests an
+// install token, so point --api at a local or staging server, not production.
+//
 //   node scripts/generate-locale-catalogs.mjs [--api http://localhost:3000] [--only ja,ko] [--force] [--store-only]
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -31,6 +35,13 @@ const STORE_SHORT_SOURCES = {
   extensionName: 'AI Translator - AI translation on hover, selection and pages',
   extensionDescription: 'Instant AI translation: hover, select, or translate whole pages bilingually. 50+ languages.',
 };
+const STORE_SHORTEST_SOURCES = {
+  extensionName: 'AI Translator - Hover, Select, Pages',
+  extensionDescription: 'Instant AI translation: hover, select, or whole pages. 50+ languages.',
+};
+// Chrome only accepts the locale folders it documents; zh-HK stays an
+// interface language but gets no Store listing of its own.
+const STORE_UNSUPPORTED_LOCALES = new Set(['zh-HK']);
 
 const PROFILE = {
   domain: 'User interface of a browser extension that translates web pages and text with AI',
@@ -118,17 +129,20 @@ async function generateStoreMessages(code, en, token) {
   const keys = Object.keys(en);
   const translated = await translateEntries(keys.map((key) => ({ id: key, text: en[key].message })), code, token);
   const limits = { extensionName: STORE_NAME_MAX, extensionDescription: STORE_DESCRIPTION_MAX };
-  const tooLong = keys.filter((key) => limits[key] && (translated.get(key) || '').length > limits[key]);
-  const shorter = tooLong.length
-    ? await translateEntries(tooLong.map((key) => ({ id: key, text: STORE_SHORT_SOURCES[key] })), code, token)
-    : new Map();
+  const fits = (key, text) => Boolean(text) && (!limits[key] || text.length <= limits[key]);
+  // Retry the entries that do not fit with progressively shorter English sources.
+  for (const sources of [STORE_SHORT_SOURCES, STORE_SHORTEST_SOURCES]) {
+    const tooLong = keys.filter((key) => limits[key] && !fits(key, translated.get(key)));
+    if (tooLong.length === 0) break;
+    const shorter = await translateEntries(tooLong.map((key) => ({ id: key, text: sources[key] })), code, token);
+    for (const key of tooLong) if (fits(key, shorter.get(key))) translated.set(key, shorter.get(key));
+  }
   const out = {};
   const fallbacks = [];
   for (const key of keys) {
     let message = translated.get(key) || en[key].message;
     if (key === 'actionTitle') message = en[key].message; // brand name stays as-is
-    if (limits[key] && message.length > limits[key]) message = shorter.get(key) || '';
-    if (limits[key] && (!message || message.length > limits[key])) {
+    if (!fits(key, message)) {
       message = en[key].message;
       fallbacks.push(key);
     }
@@ -147,7 +161,7 @@ const targets = UI_LANGUAGES.map((l) => l.code).filter((code) => !HAND_WRITTEN.h
 for (const code of targets) {
   const started = Date.now();
   const catalog = STORE_ONLY ? { translated: 0, kept: [] } : await generateCatalog(code, en, token);
-  const store = await generateStoreMessages(code, storeEn, token);
+  const store = STORE_UNSUPPORTED_LOCALES.has(code) ? 'skipped (not a Chrome locale)' : await generateStoreMessages(code, storeEn, token);
   const seconds = Math.round((Date.now() - started) / 1000);
   const kept = catalog.kept.length ? ` (english kept: ${catalog.kept.join(', ')})` : '';
   console.log(`${code}: ${catalog.translated} strings translated${kept}; store ${store}; ${seconds}s`);

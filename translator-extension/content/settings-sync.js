@@ -1,13 +1,11 @@
-// Mirrors the popup settings (theme, UI language) into the shared state and
-// keeps them fresh when the user changes them.
+// Mirrors the theme setting into the shared state (the in-page result popup
+// and tooltip follow it) and keeps it fresh when the user changes it.
 (function (ns) {
-  chrome.storage.sync.get(['uiTheme', 'uiLang'], (data) => {
+  chrome.storage.sync.get(['uiTheme'], (data) => {
     ns.state.currentTheme = data.uiTheme || 'light';
-    ns.state.currentUILang = data.uiLang || 'vi';
   });
 
   chrome.storage.onChanged.addListener((changes) => {
     if (changes.uiTheme) ns.state.currentTheme = changes.uiTheme.newValue;
-    if (changes.uiLang) ns.state.currentUILang = changes.uiLang.newValue;
   });
 })(globalThis.AITranslator);

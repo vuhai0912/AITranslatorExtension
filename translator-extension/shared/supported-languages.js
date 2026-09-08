@@ -97,11 +97,26 @@ export function findLanguageByCode(code) {
 // Language name in the interface language, e.g. "Tiếng Nhật" for "ja" when
 // the UI is Vietnamese. Intl.DisplayNames ships with Chrome; the stored label
 // is the fallback.
+const displayNamesCache = new Map();
+
+function displayNamesFor(uiLang) {
+  const key = uiLang || 'en';
+  if (!displayNamesCache.has(key)) {
+    try {
+      displayNamesCache.set(key, new Intl.DisplayNames([key], { type: 'language' }));
+    } catch (_error) {
+      displayNamesCache.set(key, null); // unknown tag or no Intl support: labels fall back
+    }
+  }
+  return displayNamesCache.get(key);
+}
+
 export function localizedLanguageName(code, uiLang) {
   const language = findLanguageByCode(code);
   const fallback = language ? language.label.replace(/\s*\([^)]*\)\s*$/, '') : String(code || '');
+  const names = displayNamesFor(uiLang);
+  if (!names) return fallback;
   try {
-    const names = new Intl.DisplayNames([uiLang || 'en'], { type: 'language' });
     const localized = names.of(language ? language.code : code);
     return localized && localized !== code ? localized : fallback;
   } catch (_error) {

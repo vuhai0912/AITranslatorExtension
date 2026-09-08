@@ -1,0 +1,60 @@
+/* Text feedback shared by extension pages: chips, hints, status and error
+   lines, the saved toast. Colors come from theme-variables.css. */
+
+.chip {
+    display: inline-block;
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 3px 9px;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    background: var(--secondary-color);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.hint {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--text-muted);
+}
+
+.status-line {
+    min-height: 16px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--text-muted);
+}
+
+.error-line {
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--danger-text);
+}
+
+.hidden {
+    display: none !important;
+}
+
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: var(--text-color);
+    color: var(--bg-color);
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+}
+
+.toast.visible {
+    opacity: 1;
+}

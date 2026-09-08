@@ -90,7 +90,7 @@ body {
     min-width: 0;
 }
 
-.target-language label {
+.target-language .label {
     font-size: 12px;
     font-weight: 600;
     color: var(--text-muted);

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
@@ -38,14 +38,14 @@
                 </div>
                 <div class="lang-pair">
                     <div class="lang-pair-side">
-                        <span class="field-caption" data-i18n="popup.from"></span>
-                        <div id="sourceLanguage" class="lang-static" data-i18n="popup.sourceLanguageTitle" data-i18n-attr="title"></div>
+                        <span class="field-caption" id="fromCaption" data-i18n="popup.from"></span>
+                        <div id="sourceLanguage" class="lang-static" aria-labelledby="fromCaption sourceLanguage" data-i18n="popup.sourceLanguageTitle" data-i18n-attr="title"></div>
                     </div>
                     <svg class="lang-pair-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M5 12h14M13 6l6 6-6 6" />
                     </svg>
                     <div class="lang-pair-side">
-                        <span class="field-caption" data-i18n="popup.to"></span>
+                        <span class="field-caption" id="toCaption" data-i18n="popup.to"></span>
                         <!-- Searchable picker rendered by shared/language-dropdown.js -->
                         <div id="targetLanguage"></div>
                     </div>
@@ -65,7 +65,7 @@
             <section class="card site-card">
                 <label class="setting-row" for="blockHoverTranslate">
                     <span data-i18n="popup.muteHoverOnSite"></span>
-                    <span class="switch"><input type="checkbox" id="blockHoverTranslate"><span class="track"></span></span>
+                    <span class="switch"><input type="checkbox" role="switch" id="blockHoverTranslate"><span class="track"></span></span>
                 </label>
                 <p id="hoverOffHint" class="hint hidden"
                     data-i18n="popup.hoverOffHint"></p>

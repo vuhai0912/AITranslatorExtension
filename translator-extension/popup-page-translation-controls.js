@@ -24,10 +24,12 @@ export function bindPageTranslationControls({ tab, store, settings, getT }) {
   let tabState = null;
   let pollTimer = null;
 
+  let labelsFor = uiLang(); // interface language the picker labels were built for
   const targetLanguage = createLanguageDropdown(document.getElementById('targetLanguage'), {
     languages: localizedLanguageOptions(uiLang()),
     value: settings.targetLangCode,
     strings: pickerStrings(),
+    labelledBy: 'toCaption',
     onChange: (code) => {
       store.save({ targetLangCode: code });
       render();
@@ -55,8 +57,11 @@ export function bindPageTranslationControls({ tab, store, settings, getT }) {
     const lang = detection && detection.lang;
     el.source.textContent = lang ? localizedLanguageName(lang, uiLang()) : t('popup.autoDetect');
     el.source.classList.toggle('is-unknown', !lang);
-    targetLanguage.setLanguages(localizedLanguageOptions(uiLang()));
-    targetLanguage.setStrings(pickerStrings());
+    if (labelsFor !== uiLang()) {
+      labelsFor = uiLang();
+      targetLanguage.setLanguages(localizedLanguageOptions(labelsFor));
+      targetLanguage.setStrings(pickerStrings());
+    }
   }
 
   function renderIdle() {
@@ -151,10 +156,13 @@ export function bindPageTranslationControls({ tab, store, settings, getT }) {
       el.status.textContent = t('popup.unsupported');
       return;
     }
-    const response = await chrome.runtime.sendMessage({ action: 'pageTranslation:queryTab', tabId: tab.id });
+    const response = await chrome.runtime.sendMessage({ action: 'pageTranslation:queryTab', tabId: tab.id, url: tab.url });
     if (!response || !response.ok) {
       el.button.disabled = true;
-      el.status.textContent = t('popup.unsupported');
+      // The background injects the content scripts on demand; when even that
+      // fails the page itself blocks them, so the only way out is a reload.
+      const unreachable = response && response.error && response.error.code === 'NO_CONTENT_SCRIPT';
+      el.status.textContent = t(unreachable ? 'popup.commandFailed' : 'popup.unsupported');
       return;
     }
     detection = response.detection;

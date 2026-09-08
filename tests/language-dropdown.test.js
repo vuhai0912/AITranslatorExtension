@@ -127,3 +127,33 @@ test('setLanguages relabels the options and the trigger without changing the val
   assert.equal(dropdown.value, 'vi');
   assert.deepEqual(changes, []);
 });
+
+test('opening scrolls the selected option into view only once the panel is visible', () => {
+  const { dom, q } = setup({ value: 'de' });
+  const seen = [];
+  dom.window.Element.prototype.scrollIntoView = function scrollIntoView() {
+    seen.push({ code: this.dataset.code, hidden: q('.lang-dropdown-panel').hidden });
+  };
+
+  q('.lang-dropdown-trigger').click();
+
+  assert.deepEqual(seen, [{ code: 'de', hidden: false }]);
+  assert.equal(q('.lang-dropdown-option.is-active').dataset.code, 'de');
+});
+
+test('exposes combobox and listbox semantics for assistive technology', () => {
+  const { q, key, host } = setup({ labelledBy: 'toCaption' });
+  const trigger = q('.lang-dropdown-trigger');
+  const search = q('.lang-dropdown-search');
+  const list = q('.lang-dropdown-list');
+  assert.equal(trigger.getAttribute('aria-labelledby'), `toCaption ${trigger.id}`);
+  assert.equal(list.getAttribute('aria-labelledby'), 'toCaption');
+  assert.equal(search.getAttribute('role'), 'combobox');
+  assert.equal(search.getAttribute('aria-controls'), list.id);
+  assert.ok(host.id === '' ? list.id.startsWith('lang-dropdown-') : list.id.startsWith(host.id));
+
+  trigger.click();
+  assert.equal(search.getAttribute('aria-activedescendant'), q('.lang-dropdown-option[data-code="vi"]').id);
+  key(search, 'ArrowDown');
+  assert.equal(search.getAttribute('aria-activedescendant'), q('.lang-dropdown-option[data-code="en"]').id);
+});

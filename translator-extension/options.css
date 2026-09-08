@@ -1,6 +1,8 @@
 /* Options page layout. Palette: shared/theme-variables.css, controls: shared/form-controls.css */
 @import url("shared/theme-variables.css");
 @import url("shared/form-controls.css");
+@import url("shared/form-toggles.css");
+@import url("shared/form-feedback.css");
 @import url("shared/language-dropdown.css");
 
 * {
@@ -138,6 +140,6 @@ label.setting-row {
 }
 
 .options .chip {
-    margin-left: 6px;
+    margin-inline-start: 6px;
     vertical-align: middle;
 }

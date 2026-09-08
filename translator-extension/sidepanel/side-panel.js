@@ -2,6 +2,8 @@ import { createLanguageDropdown } from '../shared/language-dropdown.js';
 import { bindThemeAndLanguage } from '../shared/ui-theme-and-language.js';
 import { translationErrorMessage } from '../shared/translation-error-messages.js';
 import { findLanguageByCode, localizedLanguageOptions } from '../shared/supported-languages.js';
+import { SETTINGS_DEFAULTS } from '../shared/settings-store.js';
+import { createTranslator } from '../shared/i18n.js';
 import { detectTextLanguage } from './side-panel-language-detection.js';
 import { createDraftStore } from './side-panel-draft-store.js';
 
@@ -26,14 +28,14 @@ const el = {
 };
 
 let uiLang = 'en';
-let translator = null; // t(key, params) for the current interface language
+let translator = createTranslator({}); // replaced once the catalog is loaded; keys show until then
 let targetLanguage = null; // language picker, created in init()
 let detected = null; // { code, language, reliable } or null
 let detectTimer = null;
 let translating = false;
 const draftStore = createDraftStore({ storage: chrome.storage.session });
 
-const t = (key, params) => (translator ? translator(key, params) : '');
+const t = (key, params) => translator(key, params);
 
 function showError(message) {
   el.errorBanner.textContent = message;
@@ -155,8 +157,9 @@ async function init() {
   ]);
   targetLanguage = createLanguageDropdown(el.targetLanguage, {
     languages: localizedLanguageOptions(uiLang),
-    value: (draft && draft.targetLang) || sync.targetLangCode || 'vi',
+    value: (draft && draft.targetLang) || sync.targetLangCode || SETTINGS_DEFAULTS.targetLangCode,
     strings: { search: t('picker.search'), noResults: t('picker.noResults') },
+    labelledBy: 'targetLanguageLabel',
     onChange: saveDraft,
   });
   if (draft && draft.text) {
@@ -165,7 +168,9 @@ async function init() {
   }
   updateCharCount();
 
-  bindThemeAndLanguage(({ uiLang: nextLang, t: nextT }) => {
+  // Handlers are wired only after the first catalog is applied so no click
+  // can run with untranslated keys.
+  await bindThemeAndLanguage(({ uiLang: nextLang, t: nextT }) => {
     uiLang = nextLang;
     translator = nextT;
     targetLanguage.setLanguages(localizedLanguageOptions(uiLang));

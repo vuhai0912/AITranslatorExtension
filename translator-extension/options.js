@@ -13,6 +13,7 @@ let t = null; // translator for the current interface language
 let toastTimer = null;
 let targetLanguage = null; // target language picker
 let uiLanguage = null; // interface language picker
+let renderSequence = 0; // only the newest render may touch the DOM after awaiting the catalog
 
 const el = {
   themeInputs: [...document.querySelectorAll('input[name="uiTheme"]')],
@@ -68,8 +69,11 @@ function renderBlockedSites(sites) {
 }
 
 async function render(settings) {
+  const sequence = (renderSequence += 1);
   applyTheme(settings.uiTheme);
-  t = await applyInterfaceLanguage(settings.uiLang);
+  const next = await applyInterfaceLanguage(settings.uiLang);
+  if (sequence !== renderSequence) return; // a later change already re-rendered
+  t = next;
   checkRadio(el.themeInputs, settings.uiTheme);
   uiLanguage.value = settings.uiLang;
   uiLanguage.setStrings(pickerStrings());
@@ -86,12 +90,14 @@ uiLanguage = createLanguageDropdown(el.uiLanguage, {
   languages: UI_LANGUAGES,
   value: settings.uiLang,
   strings: pickerStrings(),
+  labelledBy: 'uiLanguageLabel',
   onChange: (code) => persist({ uiLang: code }),
 });
 targetLanguage = createLanguageDropdown(el.targetLanguage, {
   languages: localizedLanguageOptions(t.code),
   value: settings.targetLangCode,
   strings: pickerStrings(),
+  labelledBy: 'targetLanguageLabel',
   onChange: (code) => persist({ targetLangCode: code }),
 });
 el.appVersion.textContent = chrome.runtime.getManifest().version;

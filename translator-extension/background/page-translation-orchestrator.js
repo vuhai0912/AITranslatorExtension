@@ -1,5 +1,6 @@
 import { postAuthenticatedJson } from './translation-api-client.js';
 import { localizedErrorMessage } from './localized-error-message.js';
+import { reachPageTranslation } from './content-script-injector.js';
 
 // Bridges full-page translation between the popup, the content scripts
 // (one per frame) and the server. Keeps a small per-tab state for the popup
@@ -77,13 +78,13 @@ async function handleCommand({ command, tabId, targetLang, mode, sourceLang }) {
   }
 }
 
-async function handleQueryTab({ tabId }) {
+async function handleQueryTab({ tabId, url }) {
   const state = tabStates.get(tabId) || null;
   try {
-    const detection = await chrome.tabs.sendMessage(tabId, { action: 'pageTranslation:detectLanguage' }, { frameId: 0 });
+    const detection = await reachPageTranslation({ api: chrome, tabId, url });
     return { ok: true, state, detection };
   } catch (error) {
-    return { ok: false, state, error: { code: 'NO_CONTENT_SCRIPT', message: error.message } };
+    return { ok: false, state, error: { code: error.code || 'NO_CONTENT_SCRIPT', message: error.message } };
   }
 }
 
