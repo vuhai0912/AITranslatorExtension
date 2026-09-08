@@ -1,16 +1,17 @@
 import { createLanguageDropdown } from './shared/language-dropdown.js';
-import { findLanguageByCode, localizedLanguageOptions, localizedLanguageName } from './shared/supported-languages.js';
+import { localizedLanguageOptions, localizedLanguageName } from './shared/supported-languages.js';
+import { AUTO_SOURCE, buildSourceLanguageOptions, effectiveSourceLanguage } from './popup-source-language-options.js';
 import { translationErrorMessage } from './shared/translation-error-messages.js';
 
-// "Translate this page" card in the popup: a from -> to row (detected
-// language, shared target language picker), display mode, one button that
-// toggles between translating and showing the original, and status/error
-// lines fed by the background's per-tab state. Texts come from getT().
+// "Translate this page" card in the popup: a from -> to row (source picker
+// defaulting to automatic detection, shared target language picker), display
+// mode, one button that toggles between translating and showing the original,
+// and status/error lines fed by the background's per-tab state. Texts come
+// from getT().
 const POLL_MS = 700;
 
 export function bindPageTranslationControls({ tab, store, settings, getT }) {
   const el = {
-    source: document.getElementById('sourceLanguage'),
     modeInputs: [...document.querySelectorAll('input[name="pageTranslateMode"]')],
     button: document.getElementById('translatePageBtn'),
     label: document.getElementById('translatePageLabel'),
@@ -24,7 +25,15 @@ export function bindPageTranslationControls({ tab, store, settings, getT }) {
   let tabState = null;
   let pollTimer = null;
 
-  let labelsFor = uiLang(); // interface language the picker labels were built for
+  let labelsFor = uiLang(); // interface language the target labels were built for
+  let sourceOptionsFor = ''; // interface language + detection the source entries were built for
+  const sourceLanguage = createLanguageDropdown(document.getElementById('sourceLanguage'), {
+    languages: buildSourceLanguageOptions({ uiLang: uiLang(), detectedCode: null, t }),
+    value: AUTO_SOURCE,
+    strings: pickerStrings(),
+    labelledBy: 'fromCaption',
+    onChange: () => render(),
+  });
   const targetLanguage = createLanguageDropdown(document.getElementById('targetLanguage'), {
     languages: localizedLanguageOptions(uiLang()),
     value: settings.targetLangCode,
@@ -37,11 +46,8 @@ export function bindPageTranslationControls({ tab, store, settings, getT }) {
   });
 
   const selectedMode = () => (el.modeInputs.find((input) => input.checked) || {}).value || 'bilingual';
-  const sameLanguage = () => {
-    if (!detection || !detection.lang) return false;
-    const detected = findLanguageByCode(detection.lang);
-    return Boolean(detected && detected.code === targetLanguage.value);
-  };
+  const sourceCode = () => effectiveSourceLanguage(sourceLanguage.value, detection && detection.lang);
+  const sameLanguage = () => Boolean(sourceCode()) && sourceCode() === targetLanguage.value;
 
   function showError(error) {
     if (!error) {
@@ -54,9 +60,13 @@ export function bindPageTranslationControls({ tab, store, settings, getT }) {
   }
 
   function renderLanguages() {
-    const lang = detection && detection.lang;
-    el.source.textContent = lang ? localizedLanguageName(lang, uiLang()) : t('popup.autoDetect');
-    el.source.classList.toggle('is-unknown', !lang);
+    const detectedCode = (detection && detection.lang) || null;
+    const sourceKey = `${uiLang()}|${detectedCode || ''}`;
+    if (sourceOptionsFor !== sourceKey) {
+      sourceOptionsFor = sourceKey;
+      sourceLanguage.setLanguages(buildSourceLanguageOptions({ uiLang: uiLang(), detectedCode, t }));
+      sourceLanguage.setStrings(pickerStrings());
+    }
     if (labelsFor !== uiLang()) {
       labelsFor = uiLang();
       targetLanguage.setLanguages(localizedLanguageOptions(labelsFor));
@@ -74,7 +84,7 @@ export function bindPageTranslationControls({ tab, store, settings, getT }) {
     }
     if (sameLanguage()) {
       el.button.disabled = true;
-      el.status.textContent = t('popup.sameLanguage', { language: localizedLanguageName(detection.lang, uiLang()) });
+      el.status.textContent = t('popup.sameLanguage', { language: localizedLanguageName(sourceCode(), uiLang()) });
       return;
     }
     el.button.disabled = false;
@@ -128,7 +138,7 @@ export function bindPageTranslationControls({ tab, store, settings, getT }) {
       tabId: tab.id,
       targetLang: targetLanguage.value,
       mode: selectedMode(),
-      sourceLang: detection && detection.lang ? detection.lang : undefined,
+      sourceLang: sourceCode() || undefined,
     });
     if (!response || !response.ok) {
       el.status.textContent = t('popup.commandFailed');

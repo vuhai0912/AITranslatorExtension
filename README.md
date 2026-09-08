@@ -173,7 +173,7 @@ Popup (bấm icon) chỉ chứa hành động trên trang hiện tại. Mọi th
 
 | Trong popup | Mô Tả | Mặc Định |
 |----------|-------|----------|
-| **Từ -> Sang** | "Từ" là ngôn ngữ trang tự nhận (chỉ đọc); "Sang" là ngôn ngữ đích dùng chung cho bôi đen, di chuột, khung dịch và dịch trang, chọn qua dropdown có ô tìm kiếm | Tiếng Việt |
+| **Từ -> Sang** | "Từ" mặc định "Tự nhận (ngôn ngữ phát hiện)", chọn lại được khi nhận sai (chỉ cho lần dịch này); "Sang" là ngôn ngữ đích dùng chung cho bôi đen, di chuột, khung dịch và dịch trang; cả hai là dropdown có ô tìm kiếm | Tự nhận / Tiếng Việt |
 | **Song ngữ / Thay thế** | Bản dịch dưới từng đoạn (nhãn menu ngắn được thay tại chỗ), hoặc thay hẳn văn bản gốc | Song ngữ |
 | **Dịch trang này / Hiện bản gốc** | Nút chính; chip bên cạnh tiêu đề hiện ngôn ngữ phát hiện; mờ khi trang đã là ngôn ngữ đích | |
 | **Tắt tra cứu khi di chuột trên trang này** | Công tắc theo hostname | Tắt |

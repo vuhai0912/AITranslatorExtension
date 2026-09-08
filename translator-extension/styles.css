@@ -57,12 +57,11 @@ body {
     padding: 14px 16px 16px;
 }
 
-.card-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 10px;
+.card-title {
+    margin: 0 0 12px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-color);
 }
 
 .lang-pair {
@@ -88,22 +87,6 @@ body {
     color: var(--text-muted);
 }
 
-.lang-static {
-    padding: 9px 12px;
-    border: 1px solid var(--border-color);
-    border-radius: 10px;
-    background: var(--secondary-color);
-    font-size: 14px;
-    color: var(--text-color);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.lang-static.is-unknown {
-    color: var(--text-muted);
-}
-
 .lang-pair-arrow {
     width: 16px;
     height: 16px;
@@ -119,19 +102,39 @@ body {
     margin-bottom: 12px;
 }
 
-.page-card .status-line {
-    margin-top: 8px;
+/* Status and error lines take no room until they have something to say. */
+.page-card .status-line,
+.page-card .error-line {
+    margin-top: 10px;
 }
 
-.page-card .error-line {
-    margin-top: 4px;
+.page-card .status-line:empty,
+.page-card .error-line:empty {
+    display: none;
 }
 
 .site-card .hint {
     margin-top: 8px;
 }
 
-.footer-hint {
-    text-align: center;
-    padding: 0 6px;
+/* Usage tip: icon + sentence in a soft box so it reads as guidance, not fine print */
+.tip {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background: var(--secondary-color);
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--text-color);
+}
+
+.tip svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+    color: var(--primary-color);
 }

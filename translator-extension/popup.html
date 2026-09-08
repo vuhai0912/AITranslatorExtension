@@ -33,13 +33,12 @@
 
         <main class="popup-body">
             <section class="card page-card">
-                <div class="card-heading">
-                    <span class="section-label" data-i18n="popup.translateThisPage"></span>
-                </div>
+                <h2 class="card-title" data-i18n="popup.translateThisPage"></h2>
                 <div class="lang-pair">
                     <div class="lang-pair-side">
                         <span class="field-caption" id="fromCaption" data-i18n="popup.from"></span>
-                        <div id="sourceLanguage" class="lang-static" aria-labelledby="fromCaption sourceLanguage" data-i18n="popup.sourceLanguageTitle" data-i18n-attr="title"></div>
+                        <!-- Auto detection first, then every language, so a wrong detection can be corrected -->
+                        <div id="sourceLanguage"></div>
                     </div>
                     <svg class="lang-pair-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M5 12h14M13 6l6 6-6 6" />
@@ -71,8 +70,12 @@
                     data-i18n="popup.hoverOffHint"></p>
             </section>
 
-            <p class="hint footer-hint"
-                data-i18n="popup.selectHint"></p>
+            <div class="tip">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M7.9 17.6a1.2 1.2 0 0 0 2.2.3l2.1-3.8 4.9 4.9a1.07 1.07 0 0 0 1.5 0l1.1-1.1a1.07 1.07 0 0 0 0-1.5l-4.9-4.9 3.8-2.1a1.2 1.2 0 0 0-.3-2.2L4.7 3.2a1.2 1.2 0 0 0-1.5 1.5z" />
+                </svg>
+                <span data-i18n="popup.selectHint"></span>
+            </div>
             <p id="sidePanelHint" class="hint hidden"
                 data-i18n="popup.sidePanelUnsupported"></p>
         </main>

@@ -23,7 +23,6 @@
 }
 
 .status-line {
-    min-height: 16px;
     font-size: 12px;
     line-height: 1.4;
     color: var(--text-muted);
