@@ -44,7 +44,7 @@
 | **🌍 Hỗ Trợ 50+ Ngôn Ngữ** | Dịch sang/từ hơn 50 ngôn ngữ phổ biến trên thế giới |
 | **⚙️ Trang Cài Đặt** | Popup chỉ giữ hành động trên trang hiện tại; giao diện sáng/tối, ngôn ngữ UI, ngôn ngữ đích mặc định, tra cứu khi di chuột và danh sách trang đã tắt nằm ở trang Cài đặt (bánh răng trong popup). Mọi thay đổi tự lưu |
 | **🎨 Chế Độ Tối/Sáng** | Hỗ trợ Dark Mode và Light Mode theo sở thích |
-| **🇻🇳 UI Tiếng Việt** | Giao diện hoàn toàn bằng tiếng Việt (có thể chuyển sang tiếng Anh) |
+| **🌐 Giao diện 21 ngôn ngữ** | Mặc định tiếng Anh; đổi trong Cài đặt: Tiếng Việt, 简体中文, 繁體中文 (台灣/香港), 日本語, 한국어, Español, Français, Deutsch, Italiano, Português (Brasil/Portugal), Русский, Türkçe, Bahasa Indonesia, ไทย, हिन्दी, العربية, فارسی, עברית (ba ngôn ngữ cuối hiển thị phải sang trái) |
 | **🔒 Chặn Trang Web** | Tắt tính năng hover translate trên các trang web cụ thể |
 | **📋 Menu Context** | Nhấp chuột phải để dịch văn bản đã chọn |
 
@@ -173,7 +173,7 @@ Popup (bấm icon) chỉ chứa hành động trên trang hiện tại. Mọi th
 
 | Trong popup | Mô Tả | Mặc Định |
 |----------|-------|----------|
-| **Dịch sang** | Ngôn ngữ đích dùng chung cho bôi đen, di chuột, khung dịch và dịch trang | Tiếng Việt |
+| **Từ -> Sang** | "Từ" là ngôn ngữ trang tự nhận (chỉ đọc); "Sang" là ngôn ngữ đích dùng chung cho bôi đen, di chuột, khung dịch và dịch trang, chọn qua dropdown có ô tìm kiếm | Tiếng Việt |
 | **Song ngữ / Thay thế** | Bản dịch dưới từng đoạn (nhãn menu ngắn được thay tại chỗ), hoặc thay hẳn văn bản gốc | Song ngữ |
 | **Dịch trang này / Hiện bản gốc** | Nút chính; chip bên cạnh tiêu đề hiện ngôn ngữ phát hiện; mờ khi trang đã là ngôn ngữ đích | |
 | **Tắt tra cứu khi di chuột trên trang này** | Công tắc theo hostname | Tắt |
@@ -183,7 +183,7 @@ Trang Cài đặt (bánh răng trong popup, hoặc chuột phải icon > Tùy ch
 | Tùy Chọn | Mô Tả | Mặc Định |
 |----------|-------|----------|
 | **Chủ đề** | Sáng hoặc Tối | Sáng |
-| **Ngôn ngữ giao diện** | Tiếng Việt hoặc English | Tiếng Việt |
+| **Ngôn ngữ giao diện** | 21 ngôn ngữ, dropdown có tìm kiếm | English |
 | **Ngôn ngữ đích mặc định** | Cùng giá trị với "Dịch sang" trong popup | Tiếng Việt |
 | **Tra cứu khi di chuột** | Bật/tắt hover translate; danh sách trang đã tắt có nút gỡ | Tắt |
 
@@ -244,16 +244,19 @@ AITranslatorExtension/
     │   └── side-panel-draft-store.js         # Lưu draft vào chrome.storage.session
     ├── 📁 shared/                  # Dùng chung cho popup + side panel (ES module)
     │   ├── supported-languages.js  # Danh sách 55 ngôn ngữ (nguồn duy nhất)
-    │   ├── language-select-renderer.js
+    │   ├── language-dropdown.js / .css     # Dropdown ngôn ngữ có ô tìm kiếm (popup, options, side panel)
     │   ├── translation-error-messages.js     # Thông báo lỗi VI/EN theo mã lỗi server
     │   ├── ui-theme-and-language.js
     │   ├── settings-store.js       # Đọc/ghi/validate cài đặt trong chrome.storage.sync
+    │   ├── i18n.js                 # Nạp locales/<code>.json, t(key, params), điền data-i18n
+    │   ├── ui-languages.js         # 21 ngôn ngữ giao diện, chuẩn hoá mã, RTL
     │   ├── theme-variables.css     # Bảng màu sáng/tối
     │   └── form-controls.css       # Segmented control, switch, select, nút, thẻ (popup + options)
     ├── 📄 popup.html               # Popup: hành động trên trang hiện tại
     ├── 📄 popup.js                 # Logic popup (ES module) + popup-page-translation-controls.js
     ├── 📄 styles.css               # Bố cục popup
     ├── 📄 options.html / .css / .js  # Trang Cài đặt (options_ui, mở trong tab)
+    ├── 📁 locales/                 # Từ điển giao diện: en.json (gốc), vi.json (viết tay), 19 file sinh bằng model
     ├── 📁 _locales/                # Tên/mô tả theo ngôn ngữ (en, vi)
     └── 🖼️ icon.png                 # Logo của extension (16x16, 48x48, 128x128)
 ```
@@ -265,7 +268,18 @@ Thư mục gốc repo có `package.json` chỉ để chạy tool (không có dep
 ```bash
 node --test "tests/**/*.test.js"      # unit test các module thuần (node:test)
 node scripts/syntax-check-extension-sources.mjs   # parse toàn bộ JS + manifest
+node scripts/generate-locale-catalogs.mjs --api http://localhost:3000   # sinh locales/*.json và _locales/*/messages.json còn thiếu (--store-only: chỉ phần Store)
+node scripts/review-locale-catalogs.mjs --only ja,ko [--dry-run]         # model rà lại bản dịch, tự sửa chỗ sai/thiếu tự nhiên, in danh sách sửa
 ```
+
+### Đa ngôn ngữ giao diện
+
+- Chuỗi giao diện nằm trong `translator-extension/locales/<code>.json` (khoá phẳng `nhóm.tên`, ví dụ `popup.translate`). `en.json` là nguồn gốc, `vi.json` viết tay; 19 ngôn ngữ còn lại sinh bằng chính server dịch của dự án qua `scripts/generate-locale-catalogs.mjs` (chỉ dịch khoá còn thiếu, giữ nguyên `{placeholder}`, thêm `--force` để dịch lại).
+- HTML dùng `data-i18n="khoá"` (thêm `data-i18n-attr="title"` cho thuộc tính); JS dùng `t('khoá', { tham_số })` từ `shared/i18n.js`. Thiếu khoá thì rơi về tiếng Anh.
+- Tên ngôn ngữ trong dropdown đích hiển thị theo ngôn ngữ giao diện nhờ `Intl.DisplayNames` có sẵn trong Chrome.
+- `_locales/<mã>/messages.json` (tên và mô tả trên Store) cũng được script sinh cho cùng bộ ngôn ngữ.
+- Test `tests/locale-catalogs.test.js` bắt buộc mọi file có đủ khoá và đúng placeholder như `en.json`.
+- Quy trình sinh bản dịch mới: generate -> `review-locale-catalogs.mjs` (model rà lại, một lần gọi cho cả file để thống nhất xưng hô và thuật ngữ; bản sửa ngắn bất thường hoặc sai placeholder bị bỏ) -> đọc lại danh sách sửa -> test.
 
 ### Chi Tiết Các File
 

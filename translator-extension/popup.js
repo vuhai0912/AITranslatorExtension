@@ -1,4 +1,4 @@
-import { applyTheme, applyUiLanguage } from './shared/ui-theme-and-language.js';
+import { applyTheme, applyInterfaceLanguage } from './shared/ui-theme-and-language.js';
 import { createChromeSettingsStore } from './shared/settings-store.js';
 import { bindPageTranslationControls } from './popup-page-translation-controls.js';
 
@@ -6,7 +6,7 @@ import { bindPageTranslationControls } from './popup-page-translation-controls.j
 // mute hover lookup on this site. Global preferences live in options.html.
 // Every change is saved as soon as it is made.
 const store = createChromeSettingsStore();
-let uiLang = 'vi';
+let t = null; // translator for the current interface language
 
 const el = {
   blockHoverTranslate: document.getElementById('blockHoverTranslate'),
@@ -70,21 +70,19 @@ function bindOptionsLaunch() {
 }
 
 const [tab, settings] = await Promise.all([queryActiveTab(), store.load()]);
-uiLang = settings.uiLang;
 applyTheme(settings.uiTheme);
-applyUiLanguage(uiLang);
+t = await applyInterfaceLanguage(settings.uiLang);
 
-const pageControls = bindPageTranslationControls({ tab, store, settings, getUiLang: () => uiLang });
+const pageControls = bindPageTranslationControls({ tab, store, settings, getT: () => t });
 bindSiteHoverSwitch(tab, settings);
 bindSidePanelLaunch(tab);
 bindOptionsLaunch();
 
 // Preferences changed elsewhere (options page in another window) while the popup is open.
-store.onChange((patch) => {
+store.onChange(async (patch) => {
   if (patch.uiTheme) applyTheme(patch.uiTheme);
   if (patch.uiLang) {
-    uiLang = patch.uiLang;
-    applyUiLanguage(uiLang);
+    t = await applyInterfaceLanguage(patch.uiLang);
     pageControls.render();
   }
 });

@@ -1,4 +1,5 @@
 @import url("../shared/theme-variables.css");
+@import url("../shared/language-dropdown.css");
 
 * {
     margin: 0;

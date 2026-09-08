@@ -34,7 +34,7 @@ test('normalizeSettings fills defaults and rejects invalid values', () => {
   assert.deepEqual(normalizeSettings({}), SETTINGS_DEFAULTS);
   const cleaned = normalizeSettings({
     uiTheme: 'sepia',
-    uiLang: 'fr',
+    uiLang: 'xx',
     targetLangCode: '',
     hoverTranslate: 'yes',
     blockedSites: ['a.com', 42, '', 'b.org'],
@@ -42,7 +42,8 @@ test('normalizeSettings fills defaults and rejects invalid values', () => {
   });
   assert.deepEqual(cleaned, { ...SETTINGS_DEFAULTS, hoverTranslate: true, blockedSites: ['a.com', 'b.org'] });
   assert.equal(normalizeSettings({ uiTheme: 'dark', uiLang: 'en', pageTranslateMode: 'replace' }).uiTheme, 'dark');
-  assert.equal(normalizeSettings({ uiLang: 'en' }).uiLang, 'en');
+  assert.equal(normalizeSettings({ uiLang: 'vi' }).uiLang, 'vi');
+  assert.equal(normalizeSettings({ uiLang: 'pt_br' }).uiLang, 'pt-BR', 'any supported interface language is accepted, normalized');
   assert.equal(normalizeSettings({ pageTranslateMode: 'replace' }).pageTranslateMode, 'replace');
 });
 
@@ -54,7 +55,7 @@ test('load merges stored values over the defaults', async () => {
 
   assert.equal(settings.uiTheme, 'dark');
   assert.equal(settings.targetLangCode, 'ja');
-  assert.equal(settings.uiLang, 'vi');
+  assert.equal(settings.uiLang, 'en', 'English is the default interface language');
   assert.equal('pageTargetLangCode' in settings, false, 'the old page-only language key is no longer part of the settings');
 });
 

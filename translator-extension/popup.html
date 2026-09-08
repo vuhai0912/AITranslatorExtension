@@ -15,14 +15,14 @@
             <h1>AI Translator</h1>
             <div class="header-actions">
                 <button id="openSidePanel" class="icon-button" type="button"
-                    data-vi="Mở khung dịch văn bản" data-en="Open the text translator" data-i18n-attr="title">
+                    data-i18n="popup.openSidePanel" data-i18n-attr="title">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <rect x="3" y="4" width="18" height="16" rx="2" />
                         <path d="M15 4v16" />
                     </svg>
                 </button>
                 <button id="openOptions" class="icon-button" type="button"
-                    data-vi="Cài đặt" data-en="Settings" data-i18n-attr="title">
+                    data-i18n="common.settings" data-i18n-attr="title">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="12" cy="12" r="3" />
                         <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
@@ -34,21 +34,29 @@
         <main class="popup-body">
             <section class="card page-card">
                 <div class="card-heading">
-                    <span class="section-label" data-vi="Trang này" data-en="This page"></span>
-                    <span id="detectedLanguage" class="chip hidden"></span>
+                    <span class="section-label" data-i18n="popup.translateThisPage"></span>
                 </div>
-                <label for="targetLanguage" class="field-label" data-vi="Dịch sang" data-en="Translate to"></label>
-                <div class="select-wrapper">
-                    <!-- Options are rendered from shared/supported-languages.js -->
-                    <select id="targetLanguage"></select>
+                <div class="lang-pair">
+                    <div class="lang-pair-side">
+                        <span class="field-caption" data-i18n="popup.from"></span>
+                        <div id="sourceLanguage" class="lang-static" data-i18n="popup.sourceLanguageTitle" data-i18n-attr="title"></div>
+                    </div>
+                    <svg class="lang-pair-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 12h14M13 6l6 6-6 6" />
+                    </svg>
+                    <div class="lang-pair-side">
+                        <span class="field-caption" data-i18n="popup.to"></span>
+                        <!-- Searchable picker rendered by shared/language-dropdown.js -->
+                        <div id="targetLanguage"></div>
+                    </div>
                 </div>
                 <div class="segmented" role="radiogroup"
-                    data-vi="Cách hiển thị bản dịch" data-en="How the translation is shown" data-i18n-attr="aria-label">
-                    <label><input type="radio" name="pageTranslateMode" value="bilingual" checked><span data-vi="Song ngữ" data-en="Bilingual"></span></label>
-                    <label><input type="radio" name="pageTranslateMode" value="replace"><span data-vi="Thay thế" data-en="Replace"></span></label>
+                    data-i18n="popup.displayMode" data-i18n-attr="aria-label">
+                    <label><input type="radio" name="pageTranslateMode" value="bilingual" checked><span data-i18n="popup.bilingual"></span></label>
+                    <label><input type="radio" name="pageTranslateMode" value="replace"><span data-i18n="popup.replace"></span></label>
                 </div>
                 <button id="translatePageBtn" class="primary-button" type="button" disabled>
-                    <span id="translatePageLabel" data-vi="Dịch trang này" data-en="Translate this page"></span>
+                    <span id="translatePageLabel" data-i18n="popup.translate"></span>
                 </button>
                 <p id="pageTranslateStatus" class="status-line"></p>
                 <p id="pageTranslateError" class="error-line hidden" role="alert"></p>
@@ -56,17 +64,17 @@
 
             <section class="card site-card">
                 <label class="setting-row" for="blockHoverTranslate">
-                    <span data-vi="Tắt tra cứu khi di chuột trên trang này" data-en="Turn off hover lookup on this site"></span>
+                    <span data-i18n="popup.muteHoverOnSite"></span>
                     <span class="switch"><input type="checkbox" id="blockHoverTranslate"><span class="track"></span></span>
                 </label>
                 <p id="hoverOffHint" class="hint hidden"
-                    data-vi="Tra cứu khi di chuột đang tắt. Bật lại trong Cài đặt." data-en="Hover lookup is off. Turn it on in Settings."></p>
+                    data-i18n="popup.hoverOffHint"></p>
             </section>
 
             <p class="hint footer-hint"
-                data-vi="Bôi đen văn bản trên trang rồi bấm biểu tượng để dịch nhanh." data-en="Select text on the page and click the icon for a quick translation."></p>
+                data-i18n="popup.selectHint"></p>
             <p id="sidePanelHint" class="hint hidden"
-                data-vi="Cần Chrome 116 trở lên để mở khung dịch." data-en="Chrome 116 or newer is required for the side panel."></p>
+                data-i18n="popup.sidePanelUnsupported"></p>
         </main>
     </div>
     <script type="module" src="popup.js"></script>

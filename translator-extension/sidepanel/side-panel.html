@@ -14,55 +14,53 @@
             <img src="../icon.png" alt="AI Translator" class="panel-logo">
             <div>
                 <h1>AI Translator</h1>
-                <p class="panel-subtitle" data-vi="Dịch văn bản" data-en="Text translation"></p>
+                <p class="panel-subtitle" data-i18n="sidePanel.subtitle"></p>
             </div>
         </header>
 
         <section class="language-row">
             <div class="detected-language">
-                <span class="label" data-vi="Phát hiện:" data-en="Detected:"></span>
-                <strong id="detectedLang" data-vi="Chưa có văn bản" data-en="No text yet"></strong>
+                <span class="label" data-i18n="sidePanel.detected"></span>
+                <strong id="detectedLang" data-i18n="sidePanel.noText"></strong>
             </div>
             <button id="swapBtn" class="icon-button" type="button" disabled
-                data-vi="Đảo chiều: đưa bản dịch lên ô nguồn" data-en="Swap: move the translation into the source box" data-i18n-attr="title">
+                data-i18n="sidePanel.swap" data-i18n-attr="title">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M7 16V4m0 0L3 8m4-4 4 4M17 8v12m0 0 4-4m-4 4-4-4" />
                 </svg>
             </button>
             <div class="target-language">
-                <label for="targetLanguage" data-vi="Dịch sang" data-en="Translate to"></label>
-                <div class="select-wrapper">
-                    <select id="targetLanguage"></select>
-                </div>
+                <label data-i18n="sidePanel.translateTo"></label>
+                <div id="targetLanguage"></div>
             </div>
         </section>
 
         <section class="source-section">
             <textarea id="sourceText" rows="7" spellcheck="false"
-                data-vi="Nhập hoặc dán văn bản cần dịch..." data-en="Type or paste text to translate..." data-i18n-attr="placeholder"></textarea>
+                data-i18n="sidePanel.placeholder" data-i18n-attr="placeholder"></textarea>
             <div class="source-meta">
                 <span id="charCount">0 / 5000</span>
-                <span class="hint" data-vi="Ctrl+Enter để dịch" data-en="Ctrl+Enter to translate"></span>
+                <span class="hint" data-i18n="sidePanel.ctrlEnter"></span>
             </div>
         </section>
 
         <button id="translateBtn" class="primary-button" type="button">
-            <span id="translateBtnLabel" data-vi="Dịch" data-en="Translate"></span>
+            <span id="translateBtnLabel" data-i18n="sidePanel.translate"></span>
         </button>
 
         <div id="errorBanner" class="error-banner hidden" role="alert"></div>
 
         <section id="resultSection" class="result-section hidden">
             <div class="result-header">
-                <span class="label" data-vi="Bản dịch" data-en="Translation"></span>
+                <span class="label" data-i18n="sidePanel.result"></span>
                 <span id="resultSource" class="source-badge"></span>
-                <button id="copyBtn" class="text-button" type="button" data-vi="Sao chép" data-en="Copy"></button>
+                <button id="copyBtn" class="text-button" type="button" data-i18n="sidePanel.copy"></button>
             </div>
             <div id="resultText" class="result-text"></div>
         </section>
 
         <footer class="panel-footer">
-            <span data-vi="Dịch bằng AI, giữ nguyên nghĩa và thuật ngữ." data-en="AI translation that keeps meaning and terminology."></span>
+            <span data-i18n="sidePanel.footer"></span>
         </footer>
     </div>
     <script type="module" src="side-panel.js"></script>

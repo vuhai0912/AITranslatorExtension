@@ -1,0 +1,18 @@
+{
+  "extensionName": {
+    "message": "AI Translator - Akıllı AI Çevirisi (Üzerine Gelme, Seçme, Bağlam Menüsü)",
+    "description": "Extension name shown in Chrome Web Store and browser toolbar."
+  },
+  "extensionDescription": {
+    "message": "Anında AI tercümanı. Tüm sayfayı iki dilli olarak gezdirin, seçin veya çevirin. 50'den fazla dil, karanlık mod, yan panel.",
+    "description": "Short description shown in Chrome Web Store listing (max 132 chars)."
+  },
+  "actionTitle": {
+    "message": "AI Translator",
+    "description": "Tooltip shown when hovering the toolbar icon."
+  },
+  "contextMenuTranslate": {
+    "message": "AI Translator ile çevir",
+    "description": "Right-click menu entry that appears on selected text."
+  }
+}

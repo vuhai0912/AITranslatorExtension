@@ -1,14 +1,20 @@
 import { translationErrorMessage } from '../shared/translation-error-messages.js';
+import { loadCatalog, createTranslator } from '../shared/i18n.js';
 
-// Content scripts are classic scripts and cannot import the shared message
-// table, so the service worker localizes error text before sending it down.
+// Content scripts are classic scripts and cannot import the message catalog,
+// so the service worker localizes error text before sending it down.
 export async function localizedErrorMessage(error) {
-  let uiLang = 'vi';
+  let uiLang;
   try {
-    const data = await chrome.storage.sync.get('uiLang');
-    if (data.uiLang) uiLang = data.uiLang;
+    uiLang = (await chrome.storage.sync.get('uiLang')).uiLang;
   } catch (_error) {
-    // storage unavailable: keep the default language
+    uiLang = undefined; // storage unavailable: the default language is used
   }
-  return translationErrorMessage(error || { code: 'UNKNOWN' }, uiLang);
+  let t;
+  try {
+    t = createTranslator((await loadCatalog(uiLang)).messages);
+  } catch (_error) {
+    t = createTranslator({}); // catalog unreadable: the key itself is still better than nothing
+  }
+  return translationErrorMessage(error || { code: 'UNKNOWN' }, t);
 }

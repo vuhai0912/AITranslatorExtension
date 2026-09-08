@@ -1,19 +1,22 @@
-import { applyTheme, applyUiLanguage } from './shared/ui-theme-and-language.js';
+import { applyTheme, applyInterfaceLanguage } from './shared/ui-theme-and-language.js';
 import { createChromeSettingsStore } from './shared/settings-store.js';
-import { populateLanguageSelect } from './shared/language-select-renderer.js';
+import { createLanguageDropdown } from './shared/language-dropdown.js';
+import { localizedLanguageOptions } from './shared/supported-languages.js';
+import { UI_LANGUAGES } from './shared/ui-languages.js';
 
 // Global preferences. Every control saves on change and a small toast
 // confirms it; the page re-renders from storage so other windows (the popup,
 // a second options tab) stay consistent.
 const TOAST_MS = 1500;
-const REMOVE_LABEL = { vi: 'Gỡ khỏi danh sách', en: 'Remove from the list' };
 const store = createChromeSettingsStore();
-let uiLang = 'vi';
+let t = null; // translator for the current interface language
 let toastTimer = null;
+let targetLanguage = null; // target language picker
+let uiLanguage = null; // interface language picker
 
 const el = {
   themeInputs: [...document.querySelectorAll('input[name="uiTheme"]')],
-  langInputs: [...document.querySelectorAll('input[name="uiLang"]')],
+  uiLanguage: document.getElementById('uiLanguage'),
   targetLanguage: document.getElementById('targetLanguage'),
   hoverTranslate: document.getElementById('hoverTranslate'),
   blockedSites: document.getElementById('blockedSites'),
@@ -21,6 +24,8 @@ const el = {
   appVersion: document.getElementById('appVersion'),
   toast: document.getElementById('toast'),
 };
+
+const pickerStrings = () => ({ search: t('picker.search'), noResults: t('picker.noResults') });
 
 function showToast() {
   el.toast.classList.add('visible');
@@ -42,10 +47,9 @@ function removeButton(site) {
   button.type = 'button';
   button.className = 'icon-button';
   button.dataset.site = site;
-  button.setAttribute('data-vi', REMOVE_LABEL.vi);
-  button.setAttribute('data-en', REMOVE_LABEL.en);
+  button.setAttribute('data-i18n', 'options.removeSite');
   button.setAttribute('data-i18n-attr', 'title');
-  button.title = REMOVE_LABEL[uiLang];
+  button.title = t('options.removeSite');
   button.innerHTML =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
     '<path d="M18 6 6 18M6 6l12 12" /></svg>';
@@ -63,29 +67,39 @@ function renderBlockedSites(sites) {
   el.blockedSitesEmpty.classList.toggle('hidden', sites.length > 0);
 }
 
-function render(settings) {
-  uiLang = settings.uiLang;
+async function render(settings) {
   applyTheme(settings.uiTheme);
-  applyUiLanguage(uiLang);
+  t = await applyInterfaceLanguage(settings.uiLang);
   checkRadio(el.themeInputs, settings.uiTheme);
-  checkRadio(el.langInputs, settings.uiLang);
-  el.targetLanguage.value = settings.targetLangCode;
+  uiLanguage.value = settings.uiLang;
+  uiLanguage.setStrings(pickerStrings());
+  targetLanguage.value = settings.targetLangCode;
+  targetLanguage.setLanguages(localizedLanguageOptions(t.code));
+  targetLanguage.setStrings(pickerStrings());
   el.hoverTranslate.checked = settings.hoverTranslate;
   renderBlockedSites(settings.blockedSites);
 }
 
 const settings = await store.load();
-populateLanguageSelect(el.targetLanguage, settings.targetLangCode);
+t = await applyInterfaceLanguage(settings.uiLang);
+uiLanguage = createLanguageDropdown(el.uiLanguage, {
+  languages: UI_LANGUAGES,
+  value: settings.uiLang,
+  strings: pickerStrings(),
+  onChange: (code) => persist({ uiLang: code }),
+});
+targetLanguage = createLanguageDropdown(el.targetLanguage, {
+  languages: localizedLanguageOptions(t.code),
+  value: settings.targetLangCode,
+  strings: pickerStrings(),
+  onChange: (code) => persist({ targetLangCode: code }),
+});
 el.appVersion.textContent = chrome.runtime.getManifest().version;
-render(settings);
+await render(settings);
 
 for (const input of el.themeInputs) {
   input.addEventListener('change', () => input.checked && persist({ uiTheme: input.value }));
 }
-for (const input of el.langInputs) {
-  input.addEventListener('change', () => input.checked && persist({ uiLang: input.value }));
-}
-el.targetLanguage.addEventListener('change', () => persist({ targetLangCode: el.targetLanguage.value }));
 el.hoverTranslate.addEventListener('change', () => persist({ hoverTranslate: el.hoverTranslate.checked }));
 el.blockedSites.addEventListener('click', async (event) => {
   const button = event.target.closest('button[data-site]');

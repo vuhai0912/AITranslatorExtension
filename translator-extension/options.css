@@ -1,6 +1,7 @@
 /* Options page layout. Palette: shared/theme-variables.css, controls: shared/form-controls.css */
 @import url("shared/theme-variables.css");
 @import url("shared/form-controls.css");
+@import url("shared/language-dropdown.css");
 
 * {
     margin: 0;

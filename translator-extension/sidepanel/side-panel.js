@@ -1,7 +1,7 @@
-import { populateLanguageSelect } from '../shared/language-select-renderer.js';
+import { createLanguageDropdown } from '../shared/language-dropdown.js';
 import { bindThemeAndLanguage } from '../shared/ui-theme-and-language.js';
 import { translationErrorMessage } from '../shared/translation-error-messages.js';
-import { findLanguageByCode } from '../shared/supported-languages.js';
+import { findLanguageByCode, localizedLanguageOptions } from '../shared/supported-languages.js';
 import { detectTextLanguage } from './side-panel-language-detection.js';
 import { createDraftStore } from './side-panel-draft-store.js';
 
@@ -9,32 +9,6 @@ const MAX_CHARS = 5000; // must match TRANSLATOR_MAX_TEXT_CHARS on the server
 const DETECT_DEBOUNCE_MS = 400;
 const COPIED_FEEDBACK_MS = 1500;
 
-const STRINGS = {
-  vi: {
-    unknownLanguage: 'Không xác định',
-    noText: 'Chưa có văn bản',
-    empty: 'Nhập văn bản cần dịch trước.',
-    tooLong: `Văn bản quá dài (tối đa ${MAX_CHARS} ký tự).`,
-    translating: 'Đang dịch...',
-    translate: 'Dịch',
-    copy: 'Sao chép',
-    copied: 'Đã sao chép',
-    sourceAi: 'AI',
-    sourceFallback: 'Google (dự phòng)',
-  },
-  en: {
-    unknownLanguage: 'Unknown',
-    noText: 'No text yet',
-    empty: 'Enter some text first.',
-    tooLong: `Text is too long (${MAX_CHARS} characters max).`,
-    translating: 'Translating...',
-    translate: 'Translate',
-    copy: 'Copy',
-    copied: 'Copied',
-    sourceAi: 'AI',
-    sourceFallback: 'Google (fallback)',
-  },
-};
 
 const el = {
   sourceText: document.getElementById('sourceText'),
@@ -51,13 +25,15 @@ const el = {
   resultText: document.getElementById('resultText'),
 };
 
-let uiLang = 'vi';
+let uiLang = 'en';
+let translator = null; // t(key, params) for the current interface language
+let targetLanguage = null; // language picker, created in init()
 let detected = null; // { code, language, reliable } or null
 let detectTimer = null;
 let translating = false;
 const draftStore = createDraftStore({ storage: chrome.storage.session });
 
-const t = (key) => (STRINGS[uiLang] || STRINGS.vi)[key];
+const t = (key, params) => (translator ? translator(key, params) : '');
 
 function showError(message) {
   el.errorBanner.textContent = message;
@@ -77,10 +53,10 @@ function updateCharCount() {
 
 function renderDetectedLanguage() {
   if (!el.sourceText.value.trim()) {
-    el.detectedLang.textContent = t('noText');
+    el.detectedLang.textContent = t('sidePanel.noText');
     return;
   }
-  el.detectedLang.textContent = detected ? detected.language.label : t('unknownLanguage');
+  el.detectedLang.textContent = detected ? detected.language.label : t('sidePanel.unknownLanguage');
 }
 
 async function runLanguageDetection() {
@@ -94,19 +70,19 @@ function scheduleLanguageDetection() {
 }
 
 function saveDraft() {
-  draftStore.save({ text: el.sourceText.value, targetLang: el.targetLanguage.value });
+  draftStore.save({ text: el.sourceText.value, targetLang: targetLanguage.value });
 }
 
 function setTranslating(value) {
   translating = value;
   el.translateBtn.disabled = value;
-  el.translateBtnLabel.textContent = value ? t('translating') : t('translate');
+  el.translateBtnLabel.textContent = value ? t('sidePanel.translating') : t('sidePanel.translate');
 }
 
 function showResult({ translation, source }) {
   el.resultText.textContent = translation;
   const fallback = source === 'google-fallback';
-  el.resultSource.textContent = fallback ? t('sourceFallback') : t('sourceAi');
+  el.resultSource.textContent = fallback ? t('sidePanel.sourceFallback') : t('sidePanel.sourceAi');
   el.resultSource.classList.toggle('fallback', fallback);
   el.resultSection.classList.remove('hidden');
   el.swapBtn.disabled = false;
@@ -116,24 +92,24 @@ async function translate() {
   if (translating) return;
   const text = el.sourceText.value.trim();
   clearError();
-  if (!text) return showError(t('empty'));
-  if (text.length > MAX_CHARS) return showError(t('tooLong'));
+  if (!text) return showError(t('sidePanel.empty'));
+  if (text.length > MAX_CHARS) return showError(t('sidePanel.tooLong', { max: MAX_CHARS }));
 
   setTranslating(true);
   try {
     const response = await chrome.runtime.sendMessage({
       action: 'translateText',
       text,
-      targetLang: el.targetLanguage.value,
+      targetLang: targetLanguage.value,
       sourceLang: detected ? detected.code : undefined,
     });
     if (response && response.ok) {
       showResult(response);
     } else {
-      showError(translationErrorMessage((response && response.error) || { code: 'NETWORK_ERROR' }, uiLang));
+      showError(translationErrorMessage((response && response.error) || { code: 'NETWORK_ERROR' }, translator));
     }
   } catch (error) {
-    showError(translationErrorMessage({ code: 'NETWORK_ERROR' }, uiLang));
+    showError(translationErrorMessage({ code: 'NETWORK_ERROR' }, translator));
   } finally {
     setTranslating(false);
   }
@@ -142,13 +118,13 @@ async function translate() {
 function swapDirection() {
   const translation = el.resultText.textContent;
   if (!translation) return;
-  const previousTarget = el.targetLanguage.value;
+  const previousTarget = targetLanguage.value;
   el.sourceText.value = translation;
   if (detected && findLanguageByCode(detected.code)) {
-    el.targetLanguage.value = findLanguageByCode(detected.code).code;
+    targetLanguage.value = findLanguageByCode(detected.code).code;
   }
-  if (el.targetLanguage.value === previousTarget && previousTarget !== 'en') {
-    el.targetLanguage.value = 'en';
+  if (targetLanguage.value === previousTarget && previousTarget !== 'en') {
+    targetLanguage.value = 'en';
   }
   el.resultSection.classList.add('hidden');
   el.resultText.textContent = '';
@@ -163,12 +139,12 @@ async function copyResult() {
   if (!text) return;
   try {
     await navigator.clipboard.writeText(text);
-    el.copyBtn.textContent = t('copied');
+    el.copyBtn.textContent = t('sidePanel.copied');
     setTimeout(() => {
-      el.copyBtn.textContent = t('copy');
+      el.copyBtn.textContent = t('sidePanel.copy');
     }, COPIED_FEEDBACK_MS);
   } catch (_error) {
-    showError(translationErrorMessage({ code: 'CLIPBOARD_ERROR' }, uiLang));
+    showError(translationErrorMessage({ code: 'CLIPBOARD_ERROR' }, translator));
   }
 }
 
@@ -177,17 +153,25 @@ async function init() {
     chrome.storage.sync.get(['targetLangCode']),
     draftStore.load(),
   ]);
-  populateLanguageSelect(el.targetLanguage, (draft && draft.targetLang) || sync.targetLangCode || 'vi');
+  targetLanguage = createLanguageDropdown(el.targetLanguage, {
+    languages: localizedLanguageOptions(uiLang),
+    value: (draft && draft.targetLang) || sync.targetLangCode || 'vi',
+    strings: { search: t('picker.search'), noResults: t('picker.noResults') },
+    onChange: saveDraft,
+  });
   if (draft && draft.text) {
     el.sourceText.value = draft.text;
     runLanguageDetection();
   }
   updateCharCount();
 
-  bindThemeAndLanguage(({ uiLang: nextLang }) => {
+  bindThemeAndLanguage(({ uiLang: nextLang, t: nextT }) => {
     uiLang = nextLang;
+    translator = nextT;
+    targetLanguage.setLanguages(localizedLanguageOptions(uiLang));
+    targetLanguage.setStrings({ search: t('picker.search'), noResults: t('picker.noResults') });
     renderDetectedLanguage();
-    if (!translating) el.translateBtnLabel.textContent = t('translate');
+    if (!translating) el.translateBtnLabel.textContent = t('sidePanel.translate');
   });
 
   el.sourceText.addEventListener('input', () => {
@@ -201,7 +185,6 @@ async function init() {
       translate();
     }
   });
-  el.targetLanguage.addEventListener('change', saveDraft);
   el.translateBtn.addEventListener('click', translate);
   el.swapBtn.addEventListener('click', swapDirection);
   el.copyBtn.addEventListener('click', copyResult);

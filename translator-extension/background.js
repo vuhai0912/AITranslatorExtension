@@ -11,7 +11,7 @@ chrome.runtime.onInstalled.addListener((details) => {
     // First install only: do not overwrite user settings on updates.
     chrome.storage.sync.set({
       uiTheme: 'light',
-      uiLang: 'vi',
+      uiLang: 'en',
       targetLangCode: 'vi',
       targetLangName: 'Vietnamese',
     });

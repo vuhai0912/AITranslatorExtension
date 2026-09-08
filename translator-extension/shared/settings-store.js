@@ -1,11 +1,12 @@
 import { findLanguageByCode } from './supported-languages.js';
+import { DEFAULT_UI_LANGUAGE, normalizeUiLanguage } from './ui-languages.js';
 
 // One place for every user setting kept in chrome.storage.sync: defaults,
 // validation, writes and change notifications. Pages inject the storage
 // area and the onChanged event so the module runs under node with a fake.
 export const SETTINGS_DEFAULTS = Object.freeze({
   uiTheme: 'light',
-  uiLang: 'vi',
+  uiLang: DEFAULT_UI_LANGUAGE, // language of the extension's own screens (locales/*.json)
   targetLangCode: 'vi', // one target language for selection, hover, side panel and page translation
   hoverTranslate: false,
   blockedSites: [], // hostnames where hover lookup is off
@@ -15,12 +16,12 @@ export const SETTINGS_KEYS = Object.keys(SETTINGS_DEFAULTS);
 
 const ALLOWED_VALUES = {
   uiTheme: ['light', 'dark'],
-  uiLang: ['vi', 'en'],
   pageTranslateMode: ['bilingual', 'replace'],
 };
 
 function normalizeValue(key, value) {
   if (key in ALLOWED_VALUES) return ALLOWED_VALUES[key].includes(value) ? value : SETTINGS_DEFAULTS[key];
+  if (key === 'uiLang') return normalizeUiLanguage(value);
   if (key === 'hoverTranslate') return Boolean(value);
   if (key === 'blockedSites') {
     if (!Array.isArray(value)) return [];

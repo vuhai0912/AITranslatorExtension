@@ -94,6 +94,36 @@ export function findLanguageByCode(code) {
   return base !== lower ? lookupLower(base) : null;
 }
 
+// Language name in the interface language, e.g. "Tiếng Nhật" for "ja" when
+// the UI is Vietnamese. Intl.DisplayNames ships with Chrome; the stored label
+// is the fallback.
+export function localizedLanguageName(code, uiLang) {
+  const language = findLanguageByCode(code);
+  const fallback = language ? language.label.replace(/\s*\([^)]*\)\s*$/, '') : String(code || '');
+  try {
+    const names = new Intl.DisplayNames([uiLang || 'en'], { type: 'language' });
+    const localized = names.of(language ? language.code : code);
+    return localized && localized !== code ? localized : fallback;
+  } catch (_error) {
+    return fallback;
+  }
+}
+
+// Picker entries with labels "Localized name (native name)" for the given UI language.
+export function localizedLanguageOptions(uiLang) {
+  return SUPPORTED_LANGUAGES.map((language) => {
+    const native = language.label.replace(/\s*\([^)]*\)\s*$/, '');
+    const localized = localizedLanguageName(language.code, uiLang);
+    let label = language.label;
+    if (localized && localized.toLowerCase() !== native.toLowerCase()) {
+      label = localized.includes('(') ? `${localized} - ${native}` : `${localized} (${native})`;
+    } else if (localized) {
+      label = localized;
+    }
+    return { ...language, label, shortLabel: localized || native };
+  });
+}
+
 export function languageDisplayLabel(code) {
   const language = findLanguageByCode(code);
   return language ? language.label : String(code);

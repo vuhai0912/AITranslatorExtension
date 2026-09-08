@@ -1,0 +1,18 @@
+{
+  "extensionName": {
+    "message": "AI Translator - スマートAI翻訳（ホバー、選択、コンテキストメニュー）",
+    "description": "Extension name shown in Chrome Web Store and browser toolbar."
+  },
+  "extensionDescription": {
+    "message": "AIによる即時翻訳。ホバー、選択、またはページ全体をバイリンガルで翻訳。50以上の言語、ダークモード、サイドパネル。",
+    "description": "Short description shown in Chrome Web Store listing (max 132 chars)."
+  },
+  "actionTitle": {
+    "message": "AI Translator",
+    "description": "Tooltip shown when hovering the toolbar icon."
+  },
+  "contextMenuTranslate": {
+    "message": "AI Translatorで翻訳",
+    "description": "Right-click menu entry that appears on selected text."
+  }
+}

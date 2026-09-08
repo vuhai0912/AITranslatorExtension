@@ -1,60 +1,44 @@
-import { populateLanguageSelect } from './shared/language-select-renderer.js';
-import { findLanguageByCode, languageDisplayLabel } from './shared/supported-languages.js';
+import { createLanguageDropdown } from './shared/language-dropdown.js';
+import { findLanguageByCode, localizedLanguageOptions, localizedLanguageName } from './shared/supported-languages.js';
 import { translationErrorMessage } from './shared/translation-error-messages.js';
 
-// "This page" card in the popup: the shared target language, display mode,
-// one button that toggles between translating and showing the original, a
-// chip with the detected language, and status/error lines fed by the
-// background's per-tab state.
+// "Translate this page" card in the popup: a from -> to row (detected
+// language, shared target language picker), display mode, one button that
+// toggles between translating and showing the original, and status/error
+// lines fed by the background's per-tab state. Texts come from getT().
 const POLL_MS = 700;
-const STRINGS = {
-  vi: {
-    translate: 'Dịch trang này',
-    restore: 'Hiện bản gốc',
-    working: 'Đang dịch...',
-    sameLanguage: (label) => `Trang đang là ${label}. Chọn ngôn ngữ khác ở trên để dịch.`,
-    progress: (done, total) => `Đã dịch ${done}/${total} đoạn`,
-    paused: (seconds) => `Tạm dừng vì giới hạn, tiếp tục sau ${seconds} giây`,
-    noText: 'Trang này không có văn bản để dịch.',
-    unsupported: 'Không dịch được trang này (trang hệ thống hoặc chưa tải xong).',
-    failed: 'Không gửi được lệnh dịch. Tải lại trang rồi thử lại.',
-  },
-  en: {
-    translate: 'Translate this page',
-    restore: 'Show original',
-    working: 'Translating...',
-    sameLanguage: (label) => `The page is already in ${label}. Pick another language above.`,
-    progress: (done, total) => `Translated ${done}/${total} segments`,
-    paused: (seconds) => `Paused by the rate limit, resuming in ${seconds} seconds`,
-    noText: 'This page has no text to translate.',
-    unsupported: 'This page cannot be translated (system page or still loading).',
-    failed: 'Could not reach the page. Reload it and try again.',
-  },
-};
 
-export function bindPageTranslationControls({ tab, store, settings, getUiLang }) {
+export function bindPageTranslationControls({ tab, store, settings, getT }) {
   const el = {
-    select: document.getElementById('targetLanguage'),
+    source: document.getElementById('sourceLanguage'),
     modeInputs: [...document.querySelectorAll('input[name="pageTranslateMode"]')],
     button: document.getElementById('translatePageBtn'),
     label: document.getElementById('translatePageLabel'),
-    detected: document.getElementById('detectedLanguage'),
     status: document.getElementById('pageTranslateStatus'),
     error: document.getElementById('pageTranslateError'),
   };
-  const t = (key, ...args) => {
-    const value = (STRINGS[getUiLang()] || STRINGS.vi)[key];
-    return typeof value === 'function' ? value(...args) : value;
-  };
+  const t = (key, params) => getT()(key, params);
+  const uiLang = () => getT().code;
+  const pickerStrings = () => ({ search: t('picker.search'), noResults: t('picker.noResults') });
   let detection = null;
   let tabState = null;
   let pollTimer = null;
+
+  const targetLanguage = createLanguageDropdown(document.getElementById('targetLanguage'), {
+    languages: localizedLanguageOptions(uiLang()),
+    value: settings.targetLangCode,
+    strings: pickerStrings(),
+    onChange: (code) => {
+      store.save({ targetLangCode: code });
+      render();
+    },
+  });
 
   const selectedMode = () => (el.modeInputs.find((input) => input.checked) || {}).value || 'bilingual';
   const sameLanguage = () => {
     if (!detection || !detection.lang) return false;
     const detected = findLanguageByCode(detection.lang);
-    return Boolean(detected && detected.code === el.select.value);
+    return Boolean(detected && detected.code === targetLanguage.value);
   };
 
   function showError(error) {
@@ -63,27 +47,29 @@ export function bindPageTranslationControls({ tab, store, settings, getUiLang })
       el.error.textContent = '';
       return;
     }
-    el.error.textContent = translationErrorMessage(error, getUiLang());
+    el.error.textContent = translationErrorMessage(error, getT());
     el.error.classList.remove('hidden');
   }
 
-  function renderDetectedChip() {
+  function renderLanguages() {
     const lang = detection && detection.lang;
-    el.detected.textContent = lang ? languageDisplayLabel(lang) : '';
-    el.detected.classList.toggle('hidden', !lang);
+    el.source.textContent = lang ? localizedLanguageName(lang, uiLang()) : t('popup.autoDetect');
+    el.source.classList.toggle('is-unknown', !lang);
+    targetLanguage.setLanguages(localizedLanguageOptions(uiLang()));
+    targetLanguage.setStrings(pickerStrings());
   }
 
   function renderIdle() {
-    el.label.textContent = t('translate');
+    el.label.textContent = t('popup.translate');
     showError(null);
     if (!detection || !detection.hasText) {
       el.button.disabled = true;
-      el.status.textContent = t('noText');
+      el.status.textContent = t('popup.noText');
       return;
     }
     if (sameLanguage()) {
       el.button.disabled = true;
-      el.status.textContent = t('sameLanguage', languageDisplayLabel(detection.lang));
+      el.status.textContent = t('popup.sameLanguage', { language: localizedLanguageName(detection.lang, uiLang()) });
       return;
     }
     el.button.disabled = false;
@@ -92,19 +78,20 @@ export function bindPageTranslationControls({ tab, store, settings, getUiLang })
 
   function renderTranslated() {
     el.button.disabled = false;
-    el.label.textContent = t('restore');
+    el.label.textContent = t('popup.showOriginal');
     const { done = 0, total = 0, busy, pausedUntil = 0, error } = tabState || {};
     const pauseSeconds = Math.ceil((pausedUntil - Date.now()) / 1000);
+    const progress = t('popup.progress', { done, total });
     if (pauseSeconds > 0) {
-      el.status.textContent = `${t('paused', pauseSeconds)}. ${t('progress', done, total)}`;
+      el.status.textContent = `${t('popup.paused', { seconds: pauseSeconds })}. ${progress}`;
     } else {
-      el.status.textContent = busy || done < total ? `${t('working')} ${t('progress', done, total)}` : t('progress', done, total);
+      el.status.textContent = busy || done < total ? `${t('popup.translating')} ${progress}` : progress;
     }
     showError(error);
   }
 
   function render() {
-    renderDetectedChip();
+    renderLanguages();
     if (tabState && tabState.status === 'translated') renderTranslated();
     else renderIdle();
   }
@@ -134,45 +121,40 @@ export function bindPageTranslationControls({ tab, store, settings, getUiLang })
       action: 'pageTranslation:command',
       command,
       tabId: tab.id,
-      targetLang: el.select.value,
+      targetLang: targetLanguage.value,
       mode: selectedMode(),
       sourceLang: detection && detection.lang ? detection.lang : undefined,
     });
     if (!response || !response.ok) {
-      el.status.textContent = t('failed');
+      el.status.textContent = t('popup.commandFailed');
       el.button.disabled = false;
       return;
     }
     tabState = command === 'start'
-      ? { status: 'translated', targetLang: el.select.value, mode: selectedMode(), done: 0, total: 0, busy: true }
+      ? { status: 'translated', targetLang: targetLanguage.value, mode: selectedMode(), done: 0, total: 0, busy: true }
       : null;
     render();
     if (command === 'start') startPolling();
   }
 
   async function init() {
-    populateLanguageSelect(el.select, settings.targetLangCode);
     for (const input of el.modeInputs) input.checked = input.value === settings.pageTranslateMode;
-
-    el.select.addEventListener('change', () => {
-      store.save({ targetLangCode: el.select.value });
-      render();
-    });
     for (const input of el.modeInputs) {
       input.addEventListener('change', () => store.save({ pageTranslateMode: selectedMode() }));
     }
     el.button.addEventListener('click', () => sendCommand(tabState && tabState.status === 'translated' ? 'restore' : 'start'));
     window.addEventListener('unload', stopPolling);
+    renderLanguages();
 
     if (!tab || !/^(https?|file):/.test(tab.url || '')) {
       el.button.disabled = true;
-      el.status.textContent = t('unsupported');
+      el.status.textContent = t('popup.unsupported');
       return;
     }
     const response = await chrome.runtime.sendMessage({ action: 'pageTranslation:queryTab', tabId: tab.id });
     if (!response || !response.ok) {
       el.button.disabled = true;
-      el.status.textContent = t('unsupported');
+      el.status.textContent = t('popup.unsupported');
       return;
     }
     detection = response.detection;

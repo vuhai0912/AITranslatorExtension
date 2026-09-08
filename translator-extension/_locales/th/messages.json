@@ -1,0 +1,18 @@
+{
+  "extensionName": {
+    "message": "AI Translator - การแปลด้วย AI อัจฉริยะ (ชี้เมาส์ เลือกข้อความ เมนูคลิกขวา)",
+    "description": "Extension name shown in Chrome Web Store and browser toolbar."
+  },
+  "extensionDescription": {
+    "message": "AI translator แปลได้ทันที ชี้เมาส์ เลือกข้อความ หรือแปลทั้งหน้าแบบสองภาษา รองรับกว่า 50 ภาษา โหมดมืด แผงด้านข้าง",
+    "description": "Short description shown in Chrome Web Store listing (max 132 chars)."
+  },
+  "actionTitle": {
+    "message": "AI Translator",
+    "description": "Tooltip shown when hovering the toolbar icon."
+  },
+  "contextMenuTranslate": {
+    "message": "แปลด้วย AI Translator",
+    "description": "Right-click menu entry that appears on selected text."
+  }
+}

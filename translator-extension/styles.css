@@ -1,6 +1,7 @@
 /* Popup layout. Palette: shared/theme-variables.css, controls: shared/form-controls.css */
 @import url("shared/theme-variables.css");
 @import url("shared/form-controls.css");
+@import url("shared/language-dropdown.css");
 
 * {
     margin: 0;
@@ -62,8 +63,50 @@ body {
     margin-bottom: 10px;
 }
 
-.page-card .select-wrapper {
+.lang-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 8px;
+    align-items: end;
     margin-bottom: 10px;
+}
+
+.lang-pair-side {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.field-caption {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.lang-static {
+    padding: 9px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background: var(--secondary-color);
+    font-size: 14px;
+    color: var(--text-color);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.lang-static.is-unknown {
+    color: var(--text-muted);
+}
+
+.lang-pair-arrow {
+    width: 16px;
+    height: 16px;
+    margin-bottom: 11px;
+    color: var(--text-muted);
 }
 
 .page-card .segmented {

@@ -13,73 +13,67 @@
         <header class="options-header">
             <img src="icon.png" alt="" class="options-logo">
             <div>
-                <h1 data-vi="Cài đặt" data-en="Settings"></h1>
+                <h1 data-i18n="common.settings"></h1>
                 <p class="options-subtitle">AI Translator</p>
             </div>
         </header>
 
         <main class="options-body">
             <section class="card">
-                <h2 class="section-label" data-vi="Giao diện" data-en="Appearance"></h2>
+                <h2 class="section-label" data-i18n="options.appearance"></h2>
                 <div class="setting-row">
-                    <span class="setting-title" data-vi="Chủ đề" data-en="Theme"></span>
+                    <span class="setting-title" data-i18n="options.theme"></span>
                     <div class="segmented segmented-inline" role="radiogroup">
-                        <label><input type="radio" name="uiTheme" value="light"><span data-vi="Sáng" data-en="Light"></span></label>
-                        <label><input type="radio" name="uiTheme" value="dark"><span data-vi="Tối" data-en="Dark"></span></label>
+                        <label><input type="radio" name="uiTheme" value="light"><span data-i18n="options.themeLight"></span></label>
+                        <label><input type="radio" name="uiTheme" value="dark"><span data-i18n="options.themeDark"></span></label>
                     </div>
                 </div>
-                <div class="setting-row">
-                    <span class="setting-title" data-vi="Ngôn ngữ giao diện" data-en="Interface language"></span>
-                    <div class="segmented segmented-inline" role="radiogroup">
-                        <label><input type="radio" name="uiLang" value="vi"><span>Tiếng Việt</span></label>
-                        <label><input type="radio" name="uiLang" value="en"><span>English</span></label>
-                    </div>
-                </div>
-            </section>
-
-            <section class="card">
-                <h2 class="section-label" data-vi="Dịch" data-en="Translation"></h2>
                 <div class="setting-row">
                     <div class="setting-text">
-                        <span class="setting-title" data-vi="Ngôn ngữ đích mặc định" data-en="Default target language"></span>
-                        <p class="hint" data-vi="Dùng cho bôi đen, di chuột, khung dịch văn bản và dịch trang. Đổi nhanh được ngay trong popup."
-                            data-en="Used for selection, hover, the text translator and page translation. You can also change it in the popup."></p>
+                        <span class="setting-title" data-i18n="options.interfaceLanguage"></span>
+                        <p class="hint" data-i18n="options.interfaceLanguageHint"></p>
                     </div>
-                    <div class="select-wrapper select-narrow">
-                        <select id="targetLanguage"></select>
-                    </div>
+                    <div id="uiLanguage" class="select-narrow"></div>
                 </div>
             </section>
 
             <section class="card">
-                <h2 class="section-label" data-vi="Tra cứu khi di chuột" data-en="Hover lookup"></h2>
+                <h2 class="section-label" data-i18n="options.translation"></h2>
+                <div class="setting-row">
+                    <div class="setting-text">
+                        <span class="setting-title" data-i18n="options.defaultTargetLanguage"></span>
+                        <p class="hint" data-i18n="options.defaultTargetLanguageHint"></p>
+                    </div>
+                    <div id="targetLanguage" class="select-narrow"></div>
+                </div>
+            </section>
+
+            <section class="card">
+                <h2 class="section-label" data-i18n="options.hoverLookup"></h2>
                 <label class="setting-row" for="hoverTranslate">
                     <div class="setting-text">
-                        <span class="setting-title" data-vi="Hiện bản dịch khi di chuột lên văn bản" data-en="Show a translation when hovering over text"></span>
-                        <p class="hint" data-vi="Dừng chuột trên một câu một lát để xem bản dịch nhanh."
-                            data-en="Pause the pointer on a sentence for a moment to see a quick translation."></p>
+                        <span class="setting-title" data-i18n="options.hoverToggle"></span>
+                        <p class="hint" data-i18n="options.hoverToggleHint"></p>
                     </div>
                     <span class="switch"><input type="checkbox" id="hoverTranslate"><span class="track"></span></span>
                 </label>
                 <div class="blocked-sites">
-                    <span class="setting-title" data-vi="Trang đã tắt tra cứu" data-en="Sites where hover lookup is off"></span>
+                    <span class="setting-title" data-i18n="options.blockedSites"></span>
                     <ul id="blockedSites" class="site-list"></ul>
                     <p id="blockedSitesEmpty" class="hint"
-                        data-vi="Chưa có trang nào. Tắt cho một trang bằng công tắc trong popup."
-                        data-en="No sites yet. Turn it off for a site with the switch in the popup."></p>
+                        data-i18n="options.blockedSitesEmpty"></p>
                 </div>
             </section>
 
             <section class="card">
-                <h2 class="section-label" data-vi="Về ứng dụng" data-en="About"></h2>
+                <h2 class="section-label" data-i18n="options.about"></h2>
                 <p class="setting-title">AI Translator <span id="appVersion" class="chip"></span></p>
                 <p class="hint"
-                    data-vi="Bôi đen văn bản rồi bấm biểu tượng để dịch nhanh. Chuột phải để dịch qua menu. Bấm biểu tượng extension để dịch cả trang hoặc mở khung dịch văn bản."
-                    data-en="Select text and click the icon for a quick translation. Right-click to translate from the menu. Click the extension icon to translate the whole page or open the text translator."></p>
+                    data-i18n="options.aboutHint"></p>
             </section>
         </main>
 
-        <div id="toast" class="toast" role="status" data-vi="Đã lưu" data-en="Saved"></div>
+        <div id="toast" class="toast" role="status" data-i18n="common.saved"></div>
     </div>
     <script type="module" src="options.js"></script>
 </body>
