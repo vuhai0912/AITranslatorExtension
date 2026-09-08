@@ -1,0 +1,142 @@
+/* Options page layout. Palette: shared/theme-variables.css, controls: shared/form-controls.css */
+@import url("shared/theme-variables.css");
+@import url("shared/form-controls.css");
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', 'Segoe UI Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+    background-color: var(--secondary-color);
+    color: var(--text-color);
+    min-height: 100vh;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.options {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 24px 16px 40px;
+}
+
+.options-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+    border-radius: 14px;
+    background: var(--header-gradient);
+    color: #ffffff;
+    box-shadow: 0 2px 12px rgba(79, 70, 229, 0.25);
+}
+
+.options-logo {
+    width: 36px;
+    height: 36px;
+}
+
+.options-header h1 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.options-subtitle {
+    font-size: 12px;
+    opacity: 0.85;
+}
+
+.options-body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 16px;
+}
+
+.card h2.section-label {
+    margin-bottom: 12px;
+}
+
+.setting-row + .setting-row,
+.setting-row + .blocked-sites {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-color);
+}
+
+.setting-text {
+    min-width: 0;
+}
+
+.setting-title {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+.setting-text .hint {
+    margin-top: 4px;
+}
+
+label.setting-row {
+    cursor: pointer;
+}
+
+.segmented-inline {
+    flex: none;
+}
+
+.segmented-inline label {
+    flex: none;
+}
+
+.segmented-inline span {
+    padding: 6px 14px;
+}
+
+.select-narrow {
+    flex: none;
+    width: 210px;
+}
+
+.site-list {
+    list-style: none;
+    margin-top: 6px;
+}
+
+.site-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+    font-size: 14px;
+}
+
+.site-list li + li {
+    border-top: 1px solid var(--border-color);
+}
+
+.site-list .icon-button {
+    width: 30px;
+    height: 30px;
+    color: var(--text-muted);
+}
+
+.site-list .icon-button:hover {
+    color: var(--danger-text);
+    background: var(--danger-bg);
+}
+
+.blocked-sites .hint {
+    margin-top: 6px;
+}
+
+.options .chip {
+    margin-left: 6px;
+    vertical-align: middle;
+}

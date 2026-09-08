@@ -42,6 +42,7 @@
 | **🧾 Khung Dịch Văn Bản** | Mở Side Panel từ popup, gõ hoặc dán văn bản (tối đa 5000 ký tự), tự phát hiện ngôn ngữ nguồn, Ctrl+Enter để dịch, sao chép, đảo chiều |
 | **📄 Dịch Cả Trang** | Nút "Dịch trang này" trong popup: song ngữ (bản dịch dưới từng đoạn) hoặc thay thế tại chỗ, ưu tiên vùng đang xem và nội dung chính, dịch cả iframe, nội dung tải thêm và thuộc tính (alt, title, placeholder). AI bám thuật ngữ nhờ "hồ sơ trang" lập một lần cho mỗi trang. Nút "Hiện bản gốc" khôi phục tức thì |
 | **🌍 Hỗ Trợ 50+ Ngôn Ngữ** | Dịch sang/từ hơn 50 ngôn ngữ phổ biến trên thế giới |
+| **⚙️ Trang Cài Đặt** | Popup chỉ giữ hành động trên trang hiện tại; giao diện sáng/tối, ngôn ngữ UI, ngôn ngữ đích mặc định, tra cứu khi di chuột và danh sách trang đã tắt nằm ở trang Cài đặt (bánh răng trong popup). Mọi thay đổi tự lưu |
 | **🎨 Chế Độ Tối/Sáng** | Hỗ trợ Dark Mode và Light Mode theo sở thích |
 | **🇻🇳 UI Tiếng Việt** | Giao diện hoàn toàn bằng tiếng Việt (có thể chuyển sang tiếng Anh) |
 | **🔒 Chặn Trang Web** | Tắt tính năng hover translate trên các trang web cụ thể |
@@ -168,15 +169,23 @@ Khi di chuột qua văn bản tiếng nước ngoài, tooltip hiển thị bản
 
 ### Cài Đặt Trong Popup
 
+Popup (bấm icon) chỉ chứa hành động trên trang hiện tại. Mọi thay đổi tự lưu, không có nút Lưu.
+
+| Trong popup | Mô Tả | Mặc Định |
+|----------|-------|----------|
+| **Dịch sang** | Ngôn ngữ đích dùng chung cho bôi đen, di chuột, khung dịch và dịch trang | Tiếng Việt |
+| **Song ngữ / Thay thế** | Bản dịch dưới từng đoạn (nhãn menu ngắn được thay tại chỗ), hoặc thay hẳn văn bản gốc | Song ngữ |
+| **Dịch trang này / Hiện bản gốc** | Nút chính; chip bên cạnh tiêu đề hiện ngôn ngữ phát hiện; mờ khi trang đã là ngôn ngữ đích | |
+| **Tắt tra cứu khi di chuột trên trang này** | Công tắc theo hostname | Tắt |
+
+Trang Cài đặt (bánh răng trong popup, hoặc chuột phải icon > Tùy chọn):
+
 | Tùy Chọn | Mô Tả | Mặc Định |
 |----------|-------|----------|
-| **Giao diện** | Chọn Light Mode hoặc Dark Mode | Light |
-| **Ngôn ngữ UI** | Tiếng Việt hoặc English | Tiếng Việt |
-| **Dịch sang** | Ngôn ngữ đích cho bản dịch | Tiếng Việt |
-| **Tra cứu khi di chuột** | Bật/tắt tính năng hover translate | Tắt |
-| **Tắt dịch trên trang này** | Chặn hover translate trên trang hiện tại | Tắt |
-| **Dịch trang này sang** | Ngôn ngữ đích riêng cho dịch cả trang (nhớ lần chọn cuối) | Theo "Dịch sang" |
-| **Song ngữ / Thay thế** | Bản dịch dưới từng đoạn (nhãn menu ngắn được thay tại chỗ), hoặc thay hẳn văn bản gốc | Song ngữ |
+| **Chủ đề** | Sáng hoặc Tối | Sáng |
+| **Ngôn ngữ giao diện** | Tiếng Việt hoặc English | Tiếng Việt |
+| **Ngôn ngữ đích mặc định** | Cùng giá trị với "Dịch sang" trong popup | Tiếng Việt |
+| **Tra cứu khi di chuột** | Bật/tắt hover translate; danh sách trang đã tắt có nút gỡ | Tắt |
 
 ### API Dịch Thuật
 
@@ -238,10 +247,13 @@ AITranslatorExtension/
     │   ├── language-select-renderer.js
     │   ├── translation-error-messages.js     # Thông báo lỗi VI/EN theo mã lỗi server
     │   ├── ui-theme-and-language.js
-    │   └── theme-variables.css     # Bảng màu sáng/tối
-    ├── 📄 popup.html               # Giao diện popup khi click icon
-    ├── 📄 popup.js                 # Logic cho popup (ES module)
-    ├── 📄 styles.css               # Styles cho popup
+    │   ├── settings-store.js       # Đọc/ghi/validate cài đặt trong chrome.storage.sync
+    │   ├── theme-variables.css     # Bảng màu sáng/tối
+    │   └── form-controls.css       # Segmented control, switch, select, nút, thẻ (popup + options)
+    ├── 📄 popup.html               # Popup: hành động trên trang hiện tại
+    ├── 📄 popup.js                 # Logic popup (ES module) + popup-page-translation-controls.js
+    ├── 📄 styles.css               # Bố cục popup
+    ├── 📄 options.html / .css / .js  # Trang Cài đặt (options_ui, mở trong tab)
     ├── 📁 _locales/                # Tên/mô tả theo ngôn ngữ (en, vi)
     └── 🖼️ icon.png                 # Logo của extension (16x16, 48x48, 128x128)
 ```
@@ -262,9 +274,10 @@ node scripts/syntax-check-extension-sources.mjs   # parse toàn bộ JS + manife
 | **manifest.json** | Cấu hình extension: permissions, scripts, icons, version |
 | **background.js** + `background/` | Service worker: context menu, gọi API dịch có install token, gửi kết quả về content script |
 | `content/` | Chạy trên mọi trang web: hover translate, select translate, hiển thị popup kết quả. Các file dùng chung namespace `globalThis.AITranslator` |
-| **popup.html** | Giao diện cài đặt: theme toggle, language selector, checkboxes |
-| **popup.js** | Logic popup: lưu/load settings từ chrome.storage.sync |
-| **styles.css** | CSS variables cho light/dark theme, animations, responsive design |
+| **popup.html** | Popup: thẻ "Trang này" (ngôn ngữ đích, song ngữ / thay thế, nút dịch), công tắc tra cứu theo trang, icon mở khung dịch và Cài đặt |
+| **popup.js** | Logic popup: đọc cài đặt qua `shared/settings-store.js`, tự lưu khi đổi |
+| **options.html/js** | Trang Cài đặt: chủ đề, ngôn ngữ UI, ngôn ngữ đích mặc định, tra cứu khi di chuột, trang đã tắt |
+| **styles.css** | Bố cục popup; palette và controls dùng chung nằm trong `shared/` |
 
 ### Xác thực với server
 

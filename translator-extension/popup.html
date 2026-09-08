@@ -9,226 +9,65 @@
 </head>
 
 <body>
-    <div class="popup-container">
-        <div class="header">
-            <div class="logo">
-                <img src="icon.png" alt="AI Translator">
-            </div>
+    <div class="popup">
+        <header class="popup-header">
+            <img src="icon.png" alt="" class="popup-logo">
             <h1>AI Translator</h1>
-        </div>
-
-        <div class="toggles">
-            <div class="theme-toggle">
-                <span class="toggle-label" data-vi="Giao diện:" data-en="Appearance:"></span>
-                <div class="toggle-switch">
-                    <input type="checkbox" id="themeToggle">
-                    <label for="themeToggle" class="toggle-track">
-                        <span class="toggle-indicator"></span>
-                        <span class="toggle-icon sun" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-                        </span>
-                        <span class="toggle-icon moon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-                        </span>
-                    </label>
-                </div>
+            <div class="header-actions">
+                <button id="openSidePanel" class="icon-button" type="button"
+                    data-vi="Mở khung dịch văn bản" data-en="Open the text translator" data-i18n-attr="title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="16" rx="2" />
+                        <path d="M15 4v16" />
+                    </svg>
+                </button>
+                <button id="openOptions" class="icon-button" type="button"
+                    data-vi="Cài đặt" data-en="Settings" data-i18n-attr="title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3" />
+                        <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
+                    </svg>
+                </button>
             </div>
+        </header>
 
-            <div class="lang-toggle">
-                <span class="toggle-label" data-vi="Ngôn ngữ UI:" data-en="UI Language:"></span>
-                <div class="toggle-switch">
-                    <input type="checkbox" id="langToggle">
-                    <label for="langToggle" class="toggle-track">
-                        <span class="toggle-indicator"></span>
-                        <span class="toggle-vi">VI</span>
-                        <span class="toggle-en">EN</span>
-                    </label>
+        <main class="popup-body">
+            <section class="card page-card">
+                <div class="card-heading">
+                    <span class="section-label" data-vi="Trang này" data-en="This page"></span>
+                    <span id="detectedLanguage" class="chip hidden"></span>
                 </div>
-            </div>
-
-
-            <!--
-            <div class="hover-translate-toggle">
-                <span class="toggle-label" data-vi="Dịch khi rê chuột:" data-en="Translate on hover:"></span>
-                
-                
-                <div class="checkbox-wrapper-19">
-                    <input id="hoverTranslateToggle" type="checkbox" checked />
-                    <label class="check-box" for="hoverTranslateToggle"></label>
-                
-                
-                </div>
-            </div>
-            -->
-        </div>
-
-        <style>
-            .checkbox-wrapper-46 input[type="checkbox"] {
-                display: none;
-                visibility: hidden;
-            }
-
-            .checkbox-wrapper-46 {
-                padding-top: 12px;
-                padding-bottom: 12px;
-                user-select: none;
-                cursor: pointer;
-                border-bottom: 1.2px solid var(--border-color);
-            }
-
-            .checkbox-wrapper-46 .cbx {
-                padding-top: 8px;
-                -webkit-user-select: none;
-                user-select: none;
-                cursor: pointer;
-            }
-
-            .checkbox-wrapper-46 .cbx span {
-                display: table-cell;
-                vertical-align: middle;
-                transform: translate3d(0, 0, 0);
-            }
-
-            .checkbox-wrapper-46 .cbx span:first-child {
-                position: relative;
-                width: 18px;
-                height: 18px;
-                border-radius: 3px;
-                transform: scale(1);
-                vertical-align: middle;
-                border: 1px solid #9098A9;
-                transition: all 0.2s ease;
-            }
-
-            .checkbox-wrapper-46 .cbx span:first-child svg {
-                position: absolute;
-                top: 3px;
-                left: 2px;
-                fill: none;
-                stroke: #FFFFFF;
-                stroke-width: 2;
-                stroke-linecap: round;
-                stroke-linejoin: round;
-                stroke-dasharray: 16px;
-                stroke-dashoffset: 16px;
-                transition: all 0.3s ease;
-                transition-delay: 0.1s;
-                transform: translate3d(0, 0, 0);
-            }
-
-            .checkbox-wrapper-46 .cbx span:first-child:before {
-                content: "";
-                width: 100%;
-                height: 100%;
-                background: var(--primary-color);
-                display: block;
-                transform: scale(0);
-                opacity: 1;
-                border-radius: 50%;
-            }
-
-            .checkbox-wrapper-46 .cbx span:last-child {
-                padding-left: 8px;
-            }
-
-            .checkbox-wrapper-46 .cbx:hover span:first-child {
-                border-color: var(--primary-color);
-            }
-
-            .checkbox-wrapper-46 .inp-cbx:checked+.cbx span:first-child {
-                background: var(--primary-color);
-                border-color: var(--primary-color);
-                animation: wave-46 0.4s ease;
-            }
-
-            .checkbox-wrapper-46 .inp-cbx:checked+.cbx span:first-child svg {
-                stroke-dashoffset: 0;
-            }
-
-            .checkbox-wrapper-46 .inp-cbx:checked+.cbx span:first-child:before {
-                transform: scale(3.5);
-                opacity: 0;
-                transition: all 0.6s ease;
-            }
-
-            @keyframes wave-46 {
-                50% {
-                    transform: scale(0.9);
-                }
-            }
-        </style>
-
-        <div class="content">
-            <div class="language-selector">
-                <label for="targetLanguage" data-vi="Dịch sang:" data-en="Translate to:"></label>
+                <label for="targetLanguage" class="field-label" data-vi="Dịch sang" data-en="Translate to"></label>
                 <div class="select-wrapper">
                     <!-- Options are rendered from shared/supported-languages.js -->
                     <select id="targetLanguage"></select>
                 </div>
-
-                <div class="checkbox-wrapper-46">
-                    <input class="inp-cbx" id="hoverTranslateToggle" type="checkbox" />
-                    <label class="cbx" for="hoverTranslateToggle"><span>
-                            <svg width="12px" height="10px" viewbox="0 0 12 10">
-                                <polyline points="1.5 6 4.5 9 10.5 1"></polyline>
-                            </svg></span><span data-vi="Tra cứu khi di chuột" data-en="Translate on hover"></span>
-                    </label>
-
-                    <input class="inp-cbx" id="blockHoverTranslate" type="checkbox" />
-
-                    <label class="cbx" for="blockHoverTranslate">
-                        <span>
-                            <svg width="12px" height="10px" viewbox="0 0 12 10">
-                                <polyline points="1.5 6 4.5 9 10.5 1"></polyline>
-                            </svg>
-                        </span>
-                        <span data-vi="Tắt dịch khi di chuột trên trang này"
-                            data-en="Block hover translation on this site"></span>
-                    </label>
+                <div class="segmented" role="radiogroup"
+                    data-vi="Cách hiển thị bản dịch" data-en="How the translation is shown" data-i18n-attr="aria-label">
+                    <label><input type="radio" name="pageTranslateMode" value="bilingual" checked><span data-vi="Song ngữ" data-en="Bilingual"></span></label>
+                    <label><input type="radio" name="pageTranslateMode" value="replace"><span data-vi="Thay thế" data-en="Replace"></span></label>
                 </div>
-
-            </div>
-
-            <div class="page-translate">
-                <label for="pageTargetLanguage" data-vi="Dịch trang này sang:" data-en="Translate this page to:"></label>
-                <div class="select-wrapper">
-                    <select id="pageTargetLanguage"></select>
-                </div>
-                <div class="page-translate-mode" role="radiogroup">
-                    <label><input type="radio" name="pageTranslateMode" value="bilingual" checked> <span data-vi="Song ngữ" data-en="Bilingual"></span></label>
-                    <label><input type="radio" name="pageTranslateMode" value="replace"> <span data-vi="Thay thế" data-en="Replace"></span></label>
-                </div>
-                <button id="translatePageBtn" type="button" disabled>
+                <button id="translatePageBtn" class="primary-button" type="button" disabled>
                     <span id="translatePageLabel" data-vi="Dịch trang này" data-en="Translate this page"></span>
                 </button>
-                <p id="pageTranslateStatus" class="page-translate-status"></p>
-                <p id="pageTranslateError" class="page-translate-error hidden" role="alert"></p>
-            </div>
+                <p id="pageTranslateStatus" class="status-line"></p>
+                <p id="pageTranslateError" class="error-line hidden" role="alert"></p>
+            </section>
 
-            <div class="side-panel-launch">
-                <button id="openSidePanel" class="secondary-button" type="button">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <rect x="3" y="4" width="18" height="16" rx="2" />
-                        <path d="M15 4v16" />
-                    </svg>
-                    <span data-vi="Mở khung dịch văn bản" data-en="Open text translator"></span>
-                </button>
-                <p id="sidePanelHint" class="side-panel-hint hidden"
-                    data-vi="Cần Chrome 116 trở lên để mở khung dịch." data-en="Chrome 116 or newer is required for the side panel."></p>
-            </div>
+            <section class="card site-card">
+                <label class="setting-row" for="blockHoverTranslate">
+                    <span data-vi="Tắt tra cứu khi di chuột trên trang này" data-en="Turn off hover lookup on this site"></span>
+                    <span class="switch"><input type="checkbox" id="blockHoverTranslate"><span class="track"></span></span>
+                </label>
+                <p id="hoverOffHint" class="hint hidden"
+                    data-vi="Tra cứu khi di chuột đang tắt. Bật lại trong Cài đặt." data-en="Hover lookup is off. Turn it on in Settings."></p>
+            </section>
 
-            <div class="instructions">
-                <p data-vi="Chọn văn bản và nhấp vào biểu tượng dịch để dịch tức thì"
-                    data-en="Select text and click on the translate icon for instant translation"></p>
-                <p data-vi="Dịch bằng AI mới nhất" data-en="Powered by the latest AI">Dịch bằng AI mới nhất</p>
-            </div>
-        </div>
-
-        <div class="footer">
-            <button id="saveSettings" data-vi="Lưu cài đặt" data-en="Save Settings"></button>
-            <p id="successMessage" class="hidden" data-vi="Đã lưu cài đặt thành công"
-                data-en="Settings saved successfully"></p>
-        </div>
+            <p class="hint footer-hint"
+                data-vi="Bôi đen văn bản trên trang rồi bấm biểu tượng để dịch nhanh." data-en="Select text on the page and click the icon for a quick translation."></p>
+            <p id="sidePanelHint" class="hint hidden"
+                data-vi="Cần Chrome 116 trở lên để mở khung dịch." data-en="Chrome 116 or newer is required for the side panel."></p>
+        </main>
     </div>
     <script type="module" src="popup.js"></script>
 </body>

@@ -1,22 +1,18 @@
-import { populateLanguageSelect } from './shared/language-select-renderer.js';
 import { applyTheme, applyUiLanguage } from './shared/ui-theme-and-language.js';
+import { createChromeSettingsStore } from './shared/settings-store.js';
 import { bindPageTranslationControls } from './popup-page-translation-controls.js';
 
-const SUCCESS_MESSAGE_MS = 3000;
-
-// Pending settings: only written to storage when the user clicks Save.
-let settings = {};
+// The popup only holds actions for the current tab: translate the page and
+// mute hover lookup on this site. Global preferences live in options.html.
+// Every change is saved as soon as it is made.
+const store = createChromeSettingsStore();
 let uiLang = 'vi';
 
 const el = {
-  targetLanguage: document.getElementById('targetLanguage'),
-  themeToggle: document.getElementById('themeToggle'),
-  langToggle: document.getElementById('langToggle'),
-  hoverTranslateToggle: document.getElementById('hoverTranslateToggle'),
   blockHoverTranslate: document.getElementById('blockHoverTranslate'),
-  saveSettings: document.getElementById('saveSettings'),
-  successMessage: document.getElementById('successMessage'),
+  hoverOffHint: document.getElementById('hoverOffHint'),
   openSidePanel: document.getElementById('openSidePanel'),
+  openOptions: document.getElementById('openOptions'),
   sidePanelHint: document.getElementById('sidePanelHint'),
 };
 
@@ -26,93 +22,30 @@ function queryActiveTab() {
   });
 }
 
-function loadSettings() {
-  return new Promise((resolve) => {
-    chrome.storage.sync.get(['targetLangCode', 'targetLangName', 'uiTheme', 'uiLang', 'hoverTranslate'], (data) => {
-      settings = { ...data };
-      uiLang = data.uiLang || 'vi';
-      populateLanguageSelect(el.targetLanguage, data.targetLangCode || 'vi');
-      el.themeToggle.checked = data.uiTheme === 'dark';
-      applyTheme(data.uiTheme || 'light');
-      el.langToggle.checked = data.uiLang === 'en';
-      applyUiLanguage(uiLang);
-      el.hoverTranslateToggle.checked = Boolean(data.hoverTranslate);
-      resolve();
-    });
-  });
-}
-
-function bindSettingsForm(pageControls) {
-  el.themeToggle.addEventListener('change', (e) => {
-    settings.uiTheme = e.target.checked ? 'dark' : 'light';
-    applyTheme(settings.uiTheme);
-  });
-  el.langToggle.addEventListener('change', (e) => {
-    settings.uiLang = e.target.checked ? 'en' : 'vi';
-    uiLang = settings.uiLang;
-    applyUiLanguage(settings.uiLang);
-    pageControls.render();
-  });
-  el.hoverTranslateToggle.addEventListener('change', (e) => {
-    settings.hoverTranslate = e.target.checked;
-  });
-  el.targetLanguage.addEventListener('change', (e) => {
-    const option = e.target.options[e.target.selectedIndex];
-    settings.targetLangCode = option.value; // Google Translate / server code
-    settings.targetLangName = option.dataset.name; // English name, kept for compatibility
-  });
-
-  el.saveSettings.addEventListener('click', () => {
-    chrome.storage.sync.set({
-      targetLangCode: settings.targetLangCode,
-      targetLangName: settings.targetLangName,
-      uiTheme: settings.uiTheme,
-      uiLang: settings.uiLang,
-      hoverTranslate: settings.hoverTranslate,
-    }, () => {
-      applyTheme(settings.uiTheme);
-      applyUiLanguage(settings.uiLang);
-      el.successMessage.classList.remove('hidden');
-      el.successMessage.classList.add('visible');
-      setTimeout(() => {
-        el.successMessage.classList.remove('visible');
-        el.successMessage.classList.add('hidden');
-      }, SUCCESS_MESSAGE_MS);
-    });
-  });
-}
-
-// Per-site hover block: applies immediately (reloads the tab), independent of Save.
-function bindSiteBlockToggle(tab) {
-  let currentSite = null;
+function hostnameOf(tab) {
   try {
-    currentSite = tab ? new URL(tab.url).hostname : null;
+    return tab && tab.url ? new URL(tab.url).hostname : null;
   } catch (_error) {
-    currentSite = null;
+    return null;
   }
-  if (!currentSite) return;
+}
 
-  chrome.storage.sync.get(['blockedSites'], (data) => {
-    el.blockHoverTranslate.checked = (data.blockedSites || []).includes(currentSite);
-  });
-
-  el.blockHoverTranslate.addEventListener('change', (e) => {
-    chrome.storage.sync.get(['blockedSites'], (data) => {
-      let blockedSites = data.blockedSites || [];
-      if (e.target.checked) {
-        if (!blockedSites.includes(currentSite)) blockedSites.push(currentSite);
-      } else {
-        blockedSites = blockedSites.filter((site) => site !== currentSite);
-      }
-      chrome.storage.sync.set({ blockedSites }, () => {
-        chrome.tabs.reload(tab.id);
-      });
-    });
+// Per-site hover mute. The content script reads the list when the page
+// loads, so the tab is reloaded to apply the change.
+function bindSiteHoverSwitch(tab, settings) {
+  const hostname = hostnameOf(tab);
+  el.blockHoverTranslate.checked = Boolean(hostname) && settings.blockedSites.includes(hostname);
+  el.blockHoverTranslate.disabled = !hostname || !settings.hoverTranslate;
+  el.hoverOffHint.classList.toggle('hidden', settings.hoverTranslate);
+  if (!hostname) return;
+  el.blockHoverTranslate.addEventListener('change', async (event) => {
+    await store.setSiteBlocked(hostname, event.target.checked);
+    chrome.tabs.reload(tab.id);
   });
 }
 
-// Opens the side panel text translator. sidePanel.open must run inside the
-// click handler (user gesture); the tab was read at popup load for that.
+// sidePanel.open must run inside the click handler (user gesture); the tab
+// was read at popup load for that.
 function bindSidePanelLaunch(tab) {
   const supported = Boolean(chrome.sidePanel && typeof chrome.sidePanel.open === 'function');
   if (!supported) {
@@ -129,9 +62,29 @@ function bindSidePanelLaunch(tab) {
   });
 }
 
-const tab = await queryActiveTab();
-await loadSettings();
-const pageControls = bindPageTranslationControls({ tab, getUiLang: () => uiLang });
-bindSettingsForm(pageControls);
-bindSiteBlockToggle(tab);
+function bindOptionsLaunch() {
+  el.openOptions.addEventListener('click', () => {
+    chrome.runtime.openOptionsPage();
+    window.close();
+  });
+}
+
+const [tab, settings] = await Promise.all([queryActiveTab(), store.load()]);
+uiLang = settings.uiLang;
+applyTheme(settings.uiTheme);
+applyUiLanguage(uiLang);
+
+const pageControls = bindPageTranslationControls({ tab, store, settings, getUiLang: () => uiLang });
+bindSiteHoverSwitch(tab, settings);
 bindSidePanelLaunch(tab);
+bindOptionsLaunch();
+
+// Preferences changed elsewhere (options page in another window) while the popup is open.
+store.onChange((patch) => {
+  if (patch.uiTheme) applyTheme(patch.uiTheme);
+  if (patch.uiLang) {
+    uiLang = patch.uiLang;
+    applyUiLanguage(uiLang);
+    pageControls.render();
+  }
+});

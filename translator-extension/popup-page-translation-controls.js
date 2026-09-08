@@ -2,17 +2,17 @@ import { populateLanguageSelect } from './shared/language-select-renderer.js';
 import { findLanguageByCode, languageDisplayLabel } from './shared/supported-languages.js';
 import { translationErrorMessage } from './shared/translation-error-messages.js';
 
-// "Translate this page" controls in the popup: target language, display
-// mode, one button that toggles between translating and showing the
-// original, and status/error lines fed by the background's per-tab state.
+// "This page" card in the popup: the shared target language, display mode,
+// one button that toggles between translating and showing the original, a
+// chip with the detected language, and status/error lines fed by the
+// background's per-tab state.
 const POLL_MS = 700;
 const STRINGS = {
   vi: {
     translate: 'Dịch trang này',
     restore: 'Hiện bản gốc',
     working: 'Đang dịch...',
-    detected: (label) => `Phát hiện: ${label}`,
-    sameLanguage: (label) => `Trang đang là ${label}. Chọn ngôn ngữ khác để dịch.`,
+    sameLanguage: (label) => `Trang đang là ${label}. Chọn ngôn ngữ khác ở trên để dịch.`,
     progress: (done, total) => `Đã dịch ${done}/${total} đoạn`,
     paused: (seconds) => `Tạm dừng vì giới hạn, tiếp tục sau ${seconds} giây`,
     noText: 'Trang này không có văn bản để dịch.',
@@ -23,8 +23,7 @@ const STRINGS = {
     translate: 'Translate this page',
     restore: 'Show original',
     working: 'Translating...',
-    detected: (label) => `Detected: ${label}`,
-    sameLanguage: (label) => `The page is already in ${label}. Pick another language.`,
+    sameLanguage: (label) => `The page is already in ${label}. Pick another language above.`,
     progress: (done, total) => `Translated ${done}/${total} segments`,
     paused: (seconds) => `Paused by the rate limit, resuming in ${seconds} seconds`,
     noText: 'This page has no text to translate.',
@@ -33,12 +32,13 @@ const STRINGS = {
   },
 };
 
-export function bindPageTranslationControls({ tab, getUiLang }) {
+export function bindPageTranslationControls({ tab, store, settings, getUiLang }) {
   const el = {
-    select: document.getElementById('pageTargetLanguage'),
+    select: document.getElementById('targetLanguage'),
     modeInputs: [...document.querySelectorAll('input[name="pageTranslateMode"]')],
     button: document.getElementById('translatePageBtn'),
     label: document.getElementById('translatePageLabel'),
+    detected: document.getElementById('detectedLanguage'),
     status: document.getElementById('pageTranslateStatus'),
     error: document.getElementById('pageTranslateError'),
   };
@@ -67,6 +67,12 @@ export function bindPageTranslationControls({ tab, getUiLang }) {
     el.error.classList.remove('hidden');
   }
 
+  function renderDetectedChip() {
+    const lang = detection && detection.lang;
+    el.detected.textContent = lang ? languageDisplayLabel(lang) : '';
+    el.detected.classList.toggle('hidden', !lang);
+  }
+
   function renderIdle() {
     el.label.textContent = t('translate');
     showError(null);
@@ -81,7 +87,7 @@ export function bindPageTranslationControls({ tab, getUiLang }) {
       return;
     }
     el.button.disabled = false;
-    el.status.textContent = detection.lang ? t('detected', languageDisplayLabel(detection.lang)) : '';
+    el.status.textContent = '';
   }
 
   function renderTranslated() {
@@ -98,6 +104,7 @@ export function bindPageTranslationControls({ tab, getUiLang }) {
   }
 
   function render() {
+    renderDetectedChip();
     if (tabState && tabState.status === 'translated') renderTranslated();
     else renderIdle();
   }
@@ -144,17 +151,15 @@ export function bindPageTranslationControls({ tab, getUiLang }) {
   }
 
   async function init() {
-    const stored = await chrome.storage.sync.get(['pageTargetLangCode', 'targetLangCode', 'pageTranslateMode']);
-    populateLanguageSelect(el.select, stored.pageTargetLangCode || stored.targetLangCode || 'vi');
-    const mode = stored.pageTranslateMode === 'replace' ? 'replace' : 'bilingual';
-    for (const input of el.modeInputs) input.checked = input.value === mode;
+    populateLanguageSelect(el.select, settings.targetLangCode);
+    for (const input of el.modeInputs) input.checked = input.value === settings.pageTranslateMode;
 
     el.select.addEventListener('change', () => {
-      chrome.storage.sync.set({ pageTargetLangCode: el.select.value });
+      store.save({ targetLangCode: el.select.value });
       render();
     });
     for (const input of el.modeInputs) {
-      input.addEventListener('change', () => chrome.storage.sync.set({ pageTranslateMode: selectedMode() }));
+      input.addEventListener('change', () => store.save({ pageTranslateMode: selectedMode() }));
     }
     el.button.addEventListener('click', () => sendCommand(tabState && tabState.status === 'translated' ? 'restore' : 'start'));
     window.addEventListener('unload', stopPolling);
