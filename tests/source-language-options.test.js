@@ -21,6 +21,16 @@ test('without a detection the auto entry is a plain "auto" label', () => {
   assert.equal(buildSourceLanguageOptions({ uiLang: 'vi', detectedCode: 'xx', t })[0].label, 'Tự nhận', 'unknown codes count as no detection');
 });
 
+test('with flags, every entry carries its flag and the auto entry borrows the detected one', () => {
+  const detected = buildSourceLanguageOptions({ uiLang: 'vi', detectedCode: 'en', t, flags: true });
+  assert.equal(detected[0].flag, 'flags/gb.svg');
+  assert.equal(detected.find((o) => o.code === 'vi').flag, 'flags/vn.svg');
+
+  const nothing = buildSourceLanguageOptions({ uiLang: 'vi', detectedCode: null, t, flags: true });
+  assert.equal(nothing[0].flag, null);
+  assert.equal('flag' in buildSourceLanguageOptions({ uiLang: 'vi', detectedCode: 'en', t })[0], false, 'no flags unless asked');
+});
+
 test('effectiveSourceLanguage prefers the user pick over the detection', () => {
   assert.equal(effectiveSourceLanguage('fr', 'en'), 'fr');
   assert.equal(effectiveSourceLanguage(AUTO_SOURCE, 'en'), 'en');

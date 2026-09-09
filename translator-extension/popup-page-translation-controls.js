@@ -1,6 +1,7 @@
 import { createLanguageDropdown } from './shared/language-dropdown.js';
 import { localizedLanguageOptions, localizedLanguageName } from './shared/supported-languages.js';
 import { AUTO_SOURCE, buildSourceLanguageOptions, effectiveSourceLanguage } from './shared/source-language-options.js';
+import { withFlags } from './shared/language-flags.js';
 import { translationErrorMessage } from './shared/translation-error-messages.js';
 
 // "Translate this page" card in the popup: a from -> to row (source picker
@@ -29,17 +30,19 @@ export function bindPageTranslationControls({ tab, store, settings, getT }) {
   let labelsFor = uiLang(); // interface language the target labels were built for
   let sourceOptionsFor = ''; // interface language + detection the source entries were built for
   const sourceLanguage = createLanguageDropdown(document.getElementById('sourceLanguage'), {
-    languages: buildSourceLanguageOptions({ uiLang: uiLang(), detectedCode: null, t }),
+    languages: buildSourceLanguageOptions({ uiLang: uiLang(), detectedCode: null, t, flags: true }),
     value: AUTO_SOURCE,
     strings: pickerStrings(),
     labelledBy: 'fromCaption',
+    icons: true,
     onChange: () => render(),
   });
   const targetLanguage = createLanguageDropdown(document.getElementById('targetLanguage'), {
-    languages: localizedLanguageOptions(uiLang()),
+    languages: withFlags(localizedLanguageOptions(uiLang())),
     value: settings.targetLangCode,
     strings: pickerStrings(),
     labelledBy: 'toCaption',
+    icons: true,
     onChange: (code) => {
       store.save({ targetLangCode: code });
       render();
@@ -65,12 +68,12 @@ export function bindPageTranslationControls({ tab, store, settings, getT }) {
     const sourceKey = `${uiLang()}|${detectedCode || ''}`;
     if (sourceOptionsFor !== sourceKey) {
       sourceOptionsFor = sourceKey;
-      sourceLanguage.setLanguages(buildSourceLanguageOptions({ uiLang: uiLang(), detectedCode, t }));
+      sourceLanguage.setLanguages(buildSourceLanguageOptions({ uiLang: uiLang(), detectedCode, t, flags: true }));
       sourceLanguage.setStrings(pickerStrings());
     }
     if (labelsFor !== uiLang()) {
       labelsFor = uiLang();
-      targetLanguage.setLanguages(localizedLanguageOptions(labelsFor));
+      targetLanguage.setLanguages(withFlags(localizedLanguageOptions(labelsFor)));
       targetLanguage.setStrings(pickerStrings());
     }
   }

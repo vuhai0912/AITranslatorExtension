@@ -19,7 +19,7 @@ html {
 
 body {
     font-family: 'Inter', 'Segoe UI Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
-    width: 320px;
+    width: 380px;
     background-color: var(--page-bg);
     color: var(--text-color);
     transition: background-color 0.3s, color 0.3s;
@@ -68,8 +68,12 @@ body {
 .popup-body {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    padding: 14px 16px 16px;
+    gap: 14px;
+    padding: 16px 18px 18px;
+}
+
+.popup-body .card {
+    padding: 18px;
 }
 
 .card-title {
@@ -95,10 +99,10 @@ body {
     min-width: 0;
 }
 
-/* Two pickers share 320px: tighter padding and chevron so "Vietnamese" fits without an ellipsis */
+/* Two pickers with flags share the card: tighter padding and chevron so "Vietnamese" fits without an ellipsis */
 .lang-pair .lang-dropdown-trigger {
-    gap: 4px;
-    padding-inline: 9px 6px;
+    gap: 6px;
+    padding-inline: 10px 8px;
     font-size: 14px;
 }
 

@@ -1,7 +1,7 @@
 import { createLanguageDropdown } from '../shared/language-dropdown.js';
 import { localizedLanguageOptions } from '../shared/supported-languages.js';
 import { AUTO_SOURCE, buildSourceLanguageOptions, effectiveSourceLanguage } from '../shared/source-language-options.js';
-import { withFlags, flagUrlFor } from '../shared/language-flags.js';
+import { withFlags } from '../shared/language-flags.js';
 
 // Language bar of the side panel, laid out like Google Translate and DeepL:
 // a "From" picker (automatic detection first, its label naming what was
@@ -16,14 +16,7 @@ export function createLanguageBar({
   const t = (key, params) => getT()(key, params);
   const strings = () => ({ search: t('picker.search'), noResults: t('picker.noResults') });
 
-  // The automatic entry borrows the detected language's flag, so the closed
-  // control reads "flag + English" once something was typed.
-  const sourceOptions = () => {
-    const options = withFlags(buildSourceLanguageOptions({ uiLang, detectedCode, t }));
-    const detected = effectiveSourceLanguage(AUTO_SOURCE, detectedCode);
-    options[0].flag = detected ? flagUrlFor(detected) : null;
-    return options;
-  };
+  const sourceOptions = () => buildSourceLanguageOptions({ uiLang, detectedCode, t, flags: true });
   const source = createLanguageDropdown(sourceHost, {
     languages: sourceOptions(),
     value: sourceValue,
