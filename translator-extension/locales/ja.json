@@ -7,6 +7,8 @@
   "popup.from": "翻訳元",
   "popup.to": "翻訳先",
   "popup.displayMode": "翻訳の表示方法",
+  "popup.translateChrome": "ページ全体を翻訳",
+  "popup.translateChromeHint": "オン：メニュー、ヘッダー、フッターも翻訳されます。オフ：ページのコンテンツのみ。",
   "popup.bilingual": "対訳",
   "popup.replace": "置き換え",
   "popup.translate": "翻訳",

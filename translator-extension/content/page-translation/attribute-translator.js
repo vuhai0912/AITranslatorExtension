@@ -20,21 +20,24 @@
     return true;
   }
 
-  function insideSkippedSubtree(element) {
+  function insideSkippedSubtree(element, isSkippedElement) {
     let current = element;
     while (current) {
-      if (current.nodeType === 1 && pt.isSkippedSubtree(current)) return true;
+      if (current.nodeType === 1 && (pt.isSkippedSubtree(current) || isSkippedElement(current))) return true;
       const parent = current.parentNode;
       current = parent && parent.nodeType === 11 ? parent.host : parent; // hop out of shadow roots
     }
     return false;
   }
 
-  pt.collectAttributeSegments = function collectAttributeSegments(root, { idPrefix = 'a', startIndex = 1, isApplied = () => false } = {}) {
+  pt.collectAttributeSegments = function collectAttributeSegments(root, {
+    idPrefix = 'a', startIndex = 1, isApplied = () => false, isSkippedElement = () => false,
+  } = {}) {
     const segments = [];
     let counter = startIndex;
     for (const element of root.querySelectorAll(ELEMENT_SELECTOR)) {
-      if (insideSkippedSubtree(element)) continue;
+      if (element.hasAttribute('data-ait-title')) continue; // tooltip we attached ourselves
+      if (insideSkippedSubtree(element, isSkippedElement)) continue;
       for (const attribute of ATTRIBUTE_ORDER) {
         if (!element.hasAttribute(attribute) || !attributeApplies(element, attribute)) continue;
         if (isApplied(element, attribute)) continue;

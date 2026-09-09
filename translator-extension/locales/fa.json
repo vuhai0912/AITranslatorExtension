@@ -7,6 +7,8 @@
   "popup.from": "از",
   "popup.to": "به",
   "popup.displayMode": "نحوه نمایش ترجمه",
+  "popup.translateChrome": "ترجمه کل صفحه",
+  "popup.translateChromeHint": "روشن: منوها، سربرگ و پاورقی نیز ترجمه می‌شوند. خاموش: فقط محتوای صفحه.",
   "popup.bilingual": "دوزبانه",
   "popup.replace": "جایگزینی",
   "popup.translate": "ترجمه",

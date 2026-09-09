@@ -41,6 +41,7 @@
     observer: null,
     attributeApplier: null,
     mainRoot: null,
+    chrome: null, // page chrome tracker (header/nav/footer left untranslated)
     lastError: null,
     lastNoticeAt: 0,
     segmentCounter: 1,
@@ -162,16 +163,30 @@
     return results;
   }
 
+  function rootOf(segment) {
+    return typeof segment.container.getRootNode === 'function' ? segment.container.getRootNode() : document;
+  }
+
+  // Spinners appear when the batch is sent and disappear with the result;
+  // the renderer is pinned so a restart mid-flight (new language) neither
+  // renders stale results nor touches the new renderer's spinners.
   async function translateSegmentBatch(batch) {
-    const results = await translateTexts(batch);
-    if (state.status !== 'translated') return;
-    for (const segment of batch) {
-      const translation = results.get(segment.id);
-      if (!translation) continue;
-      const root = typeof segment.container.getRootNode === 'function' ? segment.container.getRootNode() : document;
-      pt.ensurePageTranslationStyles(root);
-      state.renderer.render(segment, translation);
-      if (!translation.skipped) rememberPair(segment.text, translation.text);
+    const renderer = state.renderer;
+    for (const segment of batch) pt.ensurePageTranslationStyles(rootOf(segment));
+    renderer.markPending(batch);
+    try {
+      const results = await translateTexts(batch);
+      if (state.status !== 'translated' || state.renderer !== renderer) return;
+      const entries = [];
+      for (const segment of batch) {
+        const translation = results.get(segment.id);
+        if (!translation) continue;
+        entries.push({ segment, translation });
+        if (!translation.skipped) rememberPair(segment.text, translation.text);
+      }
+      renderer.renderBatch(entries); // one layout pass for the whole batch
+    } finally {
+      renderer.clearPending(batch);
     }
   }
 
@@ -180,6 +195,7 @@
     const segments = pt.collectAttributeSegments(document.body, {
       startIndex: state.attributeCounter,
       isApplied: state.attributeApplier.isApplied,
+      isSkippedElement: state.chrome.isRegion,
     });
     state.attributeCounter += segments.length;
     for (const batch of pt.planBatches(segments, { maxSegments: BATCH_MAX_SEGMENTS, maxChars: BATCH_MAX_CHARS })) {
@@ -205,9 +221,10 @@
   function handleElementsAdded(elements) {
     if (state.status !== 'translated' || !state.scheduler) return;
     if (!state.mainRoot || !state.mainRoot.isConnected) state.mainRoot = pt.pickMainContentRoot(document);
+    state.chrome.noteElementsAdded(elements);
     const fresh = [];
     for (const element of elements) {
-      if (!element.isConnected) continue;
+      if (!element.isConnected || state.chrome.contains(element)) continue; // menus opening are not content
       if (state.mode === 'bilingual') {
         for (const child of [...element.children]) {
           if (child.classList && child.classList.contains('ait-translation-block')) child.remove();
@@ -215,6 +232,7 @@
       }
       const segments = pt.collectSegments(element, {
         isNodeTranslated: (node) => node.parentNode !== element && state.renderer.isTranslatedNode(node),
+        isSkippedElement: state.chrome.isRegion,
         startIndex: state.segmentCounter,
       });
       state.segmentCounter += segments.length;
@@ -235,6 +253,7 @@
     state.observer = null;
     state.renderer = null;
     state.attributeApplier = null;
+    state.chrome = null;
     state.profile = null;
     state.previousPairs = [];
     state.lastError = null;
@@ -242,7 +261,8 @@
     reportProgress();
   }
 
-  function start({ targetLang, mode, sourceLang }) {
+  // includeChrome: the popup's "also translate menus, header and footer" switch.
+  function start({ targetLang, mode, sourceLang, includeChrome }) {
     if (state.status === 'translated') restore();
     state.status = 'translated';
     state.targetLang = targetLang;
@@ -255,10 +275,12 @@
     state.profile = null;
     state.lastError = null;
     state.mainRoot = pt.pickMainContentRoot(document);
+    state.chrome = pt.createPageChromeTracker(document, { enabled: !includeChrome });
     pt.ensurePageTranslationStyles(document);
 
     const segments = assignPriorities(pt.collectSegments(document.body, {
       isNodeTranslated: state.renderer.isTranslatedNode,
+      isSkippedElement: state.chrome.isRegion,
       startIndex: state.segmentCounter,
     }));
     state.segmentCounter += segments.length;

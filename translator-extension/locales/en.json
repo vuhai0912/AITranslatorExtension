@@ -7,6 +7,8 @@
   "popup.from": "From",
   "popup.to": "To",
   "popup.displayMode": "How the translation is shown",
+  "popup.translateChrome": "Translate the whole page",
+  "popup.translateChromeHint": "On: menus, header and footer are translated too. Off: only the page content.",
   "popup.bilingual": "Bilingual",
   "popup.replace": "Replace",
   "popup.translate": "Translate",

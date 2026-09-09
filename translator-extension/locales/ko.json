@@ -7,6 +7,8 @@
   "popup.from": "출발어",
   "popup.to": "도착어",
   "popup.displayMode": "번역 표시 방식",
+  "popup.translateChrome": "전체 페이지 번역",
+  "popup.translateChromeHint": "켜기: 메뉴, 머리글 및 바닥글도 번역됩니다. 끄기: 페이지 콘텐츠만 번역됩니다.",
   "popup.bilingual": "이중 언어",
   "popup.replace": "대체",
   "popup.translate": "번역",

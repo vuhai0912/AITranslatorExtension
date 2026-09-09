@@ -11,6 +11,7 @@ export const SETTINGS_DEFAULTS = Object.freeze({
   hoverTranslate: false,
   blockedSites: [], // hostnames where hover lookup is off
   pageTranslateMode: 'bilingual',
+  pageTranslateChrome: false, // also translate menus, header and footer (off: Immersive Translate's main-area behaviour)
 });
 export const SETTINGS_KEYS = Object.keys(SETTINGS_DEFAULTS);
 
@@ -22,7 +23,7 @@ const ALLOWED_VALUES = {
 function normalizeValue(key, value) {
   if (key in ALLOWED_VALUES) return ALLOWED_VALUES[key].includes(value) ? value : SETTINGS_DEFAULTS[key];
   if (key === 'uiLang') return normalizeUiLanguage(value);
-  if (key === 'hoverTranslate') return Boolean(value);
+  if (key === 'hoverTranslate' || key === 'pageTranslateChrome') return Boolean(value);
   if (key === 'blockedSites') {
     if (!Array.isArray(value)) return [];
     return value.filter((site) => typeof site === 'string' && site.trim()).map((site) => site.trim());

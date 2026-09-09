@@ -7,6 +7,8 @@
   "popup.from": "Dari",
   "popup.to": "Ke",
   "popup.displayMode": "Cara terjemahan ditampilkan",
+  "popup.translateChrome": "Terjemahkan seluruh halaman",
+  "popup.translateChromeHint": "Aktif: menu, header, dan footer juga diterjemahkan. Nonaktif: hanya konten halaman.",
   "popup.bilingual": "Dwibahasa",
   "popup.replace": "Ganti",
   "popup.translate": "Terjemahkan",

@@ -54,6 +54,12 @@
                     <label><input type="radio" name="pageTranslateMode" value="bilingual" checked><span data-i18n="popup.bilingual"></span></label>
                     <label><input type="radio" name="pageTranslateMode" value="replace"><span data-i18n="popup.replace"></span></label>
                 </div>
+                <!-- Off by default: menus, header and footer stay as they are, like Immersive Translate's main-area mode -->
+                <label class="setting-row" for="translateChrome"
+                    data-i18n="popup.translateChromeHint" data-i18n-attr="title">
+                    <span data-i18n="popup.translateChrome"></span>
+                    <span class="switch"><input type="checkbox" role="switch" id="translateChrome"><span class="track"></span></span>
+                </label>
                 <button id="translatePageBtn" class="primary-button" type="button" disabled>
                     <span id="translatePageLabel" data-i18n="popup.translate"></span>
                 </button>

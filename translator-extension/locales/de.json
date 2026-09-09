@@ -7,6 +7,8 @@
   "popup.from": "Von",
   "popup.to": "Nach",
   "popup.displayMode": "So wird die Übersetzung angezeigt",
+  "popup.translateChrome": "Die ganze Seite übersetzen",
+  "popup.translateChromeHint": "An: Menüs, Kopf- und Fußzeile werden ebenfalls übersetzt. Aus: Nur der Seiteninhalt.",
   "popup.bilingual": "Zweisprachig",
   "popup.replace": "Ersetzen",
   "popup.translate": "Übersetzen",

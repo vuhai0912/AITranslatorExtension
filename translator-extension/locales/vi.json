@@ -7,6 +7,8 @@
   "popup.from": "Từ",
   "popup.to": "Sang",
   "popup.displayMode": "Cách hiển thị bản dịch",
+  "popup.translateChrome": "Dịch toàn trang",
+  "popup.translateChromeHint": "Bật: dịch cả menu, header và footer. Tắt: chỉ dịch nội dung trang.",
   "popup.bilingual": "Song ngữ",
   "popup.replace": "Thay thế",
   "popup.translate": "Dịch",

@@ -7,6 +7,8 @@
   "popup.from": "De",
   "popup.to": "Vers",
   "popup.displayMode": "Mode d’affichage de la traduction",
+  "popup.translateChrome": "Traduire toute la page",
+  "popup.translateChromeHint": "Activé : les menus, l’en-tête et le pied de page sont également traduits. Désactivé : seul le contenu de la page est traduit.",
   "popup.bilingual": "Bilingue",
   "popup.replace": "Remplacer",
   "popup.translate": "Traduire",

@@ -13,6 +13,7 @@ const POLL_MS = 700;
 export function bindPageTranslationControls({ tab, store, settings, getT }) {
   const el = {
     modeInputs: [...document.querySelectorAll('input[name="pageTranslateMode"]')],
+    chrome: document.getElementById('translateChrome'), // also translate menus, header and footer
     button: document.getElementById('translatePageBtn'),
     label: document.getElementById('translatePageLabel'),
     status: document.getElementById('pageTranslateStatus'),
@@ -139,6 +140,7 @@ export function bindPageTranslationControls({ tab, store, settings, getT }) {
       targetLang: targetLanguage.value,
       mode: selectedMode(),
       sourceLang: sourceCode() || undefined,
+      includeChrome: el.chrome.checked,
     });
     if (!response || !response.ok) {
       el.status.textContent = t('popup.commandFailed');
@@ -157,6 +159,8 @@ export function bindPageTranslationControls({ tab, store, settings, getT }) {
     for (const input of el.modeInputs) {
       input.addEventListener('change', () => store.save({ pageTranslateMode: selectedMode() }));
     }
+    el.chrome.checked = Boolean(settings.pageTranslateChrome);
+    el.chrome.addEventListener('change', () => store.save({ pageTranslateChrome: el.chrome.checked }));
     el.button.addEventListener('click', () => sendCommand(tabState && tabState.status === 'translated' ? 'restore' : 'start'));
     window.addEventListener('unload', stopPolling);
     renderLanguages();

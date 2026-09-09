@@ -7,6 +7,8 @@
   "popup.from": "С",
   "popup.to": "На",
   "popup.displayMode": "Как показывать перевод",
+  "popup.translateChrome": "Перевести всю страницу",
+  "popup.translateChromeHint": "Вкл.: меню, верхний и нижний колонтитулы также переводятся. Выкл.: только содержимое страницы.",
   "popup.bilingual": "Двуязычный",
   "popup.replace": "Заменить",
   "popup.translate": "Перевести",

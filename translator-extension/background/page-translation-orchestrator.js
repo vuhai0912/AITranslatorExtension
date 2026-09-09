@@ -68,10 +68,10 @@ function handleProgress(message, sender) {
   setBadge(tabId, state);
 }
 
-async function handleCommand({ command, tabId, targetLang, mode, sourceLang }) {
+async function handleCommand({ command, tabId, targetLang, mode, sourceLang, includeChrome }) {
   const action = command === 'restore' ? 'pageTranslation:restore' : 'pageTranslation:start';
   try {
-    const response = await chrome.tabs.sendMessage(tabId, { action, targetLang, mode, sourceLang });
+    const response = await chrome.tabs.sendMessage(tabId, { action, targetLang, mode, sourceLang, includeChrome: Boolean(includeChrome) });
     return { ok: true, response };
   } catch (error) {
     return { ok: false, error: { code: 'NO_CONTENT_SCRIPT', message: error.message } };

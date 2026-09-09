@@ -7,6 +7,8 @@
   "popup.from": "से",
   "popup.to": "में",
   "popup.displayMode": "अनुवाद कैसे दिखाया जाए",
+  "popup.translateChrome": "पूरा पेज अनुवाद करें",
+  "popup.translateChromeHint": "चालू: मेन्यू, हेडर और फ़ुटर का भी अनुवाद किया जाता है। बंद: केवल पेज की सामग्री।",
   "popup.bilingual": "द्विभाषी",
   "popup.replace": "बदलें",
   "popup.translate": "अनुवाद करें",

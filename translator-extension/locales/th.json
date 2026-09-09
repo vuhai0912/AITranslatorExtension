@@ -7,6 +7,8 @@
   "popup.from": "จาก",
   "popup.to": "เป็น",
   "popup.displayMode": "วิธีแสดงคำแปล",
+  "popup.translateChrome": "แปลทั้งหน้า",
+  "popup.translateChromeHint": "เปิด: เมนู ส่วนหัว และส่วนท้ายจะถูกแปลด้วย ปิด: แปลเฉพาะเนื้อหาในหน้า",
   "popup.bilingual": "สองภาษา",
   "popup.replace": "แทนที่",
   "popup.translate": "แปล",

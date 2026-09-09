@@ -102,6 +102,12 @@ body {
     margin-bottom: 12px;
 }
 
+/* "Also translate menus, header and footer" switch sits between the mode and the button */
+.page-card .setting-row {
+    margin-bottom: 12px;
+    font-size: 13px;
+}
+
 /* Status and error lines take no room until they have something to say. */
 .page-card .status-line,
 .page-card .error-line {

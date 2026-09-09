@@ -174,7 +174,8 @@ Popup (bấm icon) chỉ chứa hành động trên trang hiện tại. Mọi th
 | Trong popup | Mô Tả | Mặc Định |
 |----------|-------|----------|
 | **Từ -> Sang** | "Từ" mặc định "Tự nhận (ngôn ngữ phát hiện)", chọn lại được khi nhận sai (chỉ cho lần dịch này); "Sang" là ngôn ngữ đích dùng chung cho bôi đen, di chuột, khung dịch và dịch trang; cả hai là dropdown có ô tìm kiếm | Tự nhận / Tiếng Việt |
-| **Song ngữ / Thay thế** | Bản dịch dưới từng đoạn (nhãn menu ngắn được thay tại chỗ), hoặc thay hẳn văn bản gốc | Song ngữ |
+| **Song ngữ / Thay thế** | Bản dịch dưới từng đoạn trong hộp nền hồng nhạt; chữ ngắn hiện inline cùng dòng, nhãn làm thanh cố định tràn thì thay tại chỗ, không đủ chỗ thì giữ nguyên và hiện bản dịch ở tooltip; hoặc thay hẳn văn bản gốc; đoạn đang gửi dịch có vòng xoay nhỏ ngay sau chữ | Song ngữ |
+| **Dịch toàn trang** | Mặc định tắt: menu, header, footer giữ nguyên như Immersive Translate (tra cứu khi di chuột vẫn dùng được); bật để dịch cả menu, header và footer | Tắt |
 | **Dịch trang này / Hiện bản gốc** | Nút chính; chip bên cạnh tiêu đề hiện ngôn ngữ phát hiện; mờ khi trang đã là ngôn ngữ đích | |
 | **Tắt tra cứu khi di chuột trên trang này** | Công tắc theo hostname | Tắt |
 
@@ -230,6 +231,10 @@ AITranslatorExtension/
     │       ├── page-translation-node-rules.js   # Tag bỏ qua / inline / atomic
     │       ├── inline-placeholder-codec.js      # <i1>...</i1> cho markup inline
     │       ├── dom-segmenter.js                 # Cắt trang thành đoạn, tách câu khi quá dài
+    │       ├── page-chrome-detector.js          # Bỏ qua header / nav / footer như Immersive Translate
+    │       ├── bilingual-placement-rules.js     # Chữ ngắn inline cùng dòng, chữ dài khối dưới
+    │       ├── translation-layout-guard.js      # Bản dịch làm hộp cao cố định tràn thì thay tại chỗ
+    │       ├── translation-block-builder.js     # Dựng nội dung và khối song ngữ
     │       ├── page-context-collector.js        # title/meta/heading/trích đoạn cho hồ sơ trang
     │       ├── translation-batch-planner.js, translation-cache.js
     │       ├── viewport-priority-scheduler.js   # Nhìn thấy trước, nội dung chính trước, trần ký tự/trang
@@ -391,6 +396,7 @@ chrome.tabs.reload()
 - **Scale** - Cho hover effects trên icons
 - **Slide In** - Cho thông báo thành công
 - **Spinner** - Loading animation 12-dot CSS spinner
+- **Đang dịch trang** - vòng xoay 10px (`.ait-translation-pending`) sau mỗi đoạn đang gửi dịch, gỡ khi có bản dịch
 
 ---
 

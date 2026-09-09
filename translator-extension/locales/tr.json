@@ -7,6 +7,8 @@
   "popup.from": "Kaynak",
   "popup.to": "Hedef",
   "popup.displayMode": "Çevirinin gösterilme şekli",
+  "popup.translateChrome": "Tüm sayfayı çevir",
+  "popup.translateChromeHint": "Açık: menüler, üst bilgi ve alt bilgi de çevrilir. Kapalı: yalnızca sayfa içeriği.",
   "popup.bilingual": "İki dilli",
   "popup.replace": "Değiştir",
   "popup.translate": "Çevir",

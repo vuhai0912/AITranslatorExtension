@@ -7,6 +7,8 @@
   "popup.from": "源语言",
   "popup.to": "目标语言",
   "popup.displayMode": "翻译的显示方式",
+  "popup.translateChrome": "翻译整个页面",
+  "popup.translateChromeHint": "开启：菜单、页眉和页脚也会翻译。关闭：仅翻译页面内容。",
   "popup.bilingual": "双语",
   "popup.replace": "替换",
   "popup.translate": "翻译",

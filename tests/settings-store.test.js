@@ -99,3 +99,9 @@ test('onChange reports only changed settings, normalized, until unsubscribed', a
 
   assert.deepEqual(seen, [{ uiTheme: 'dark' }, { blockedSites: ['x.com'] }]);
 });
+
+test('the "also translate menus, header and footer" switch is off by default and stored as a boolean', () => {
+  assert.equal(SETTINGS_DEFAULTS.pageTranslateChrome, false);
+  assert.equal(normalizeSettings({ pageTranslateChrome: 'yes' }).pageTranslateChrome, true);
+  assert.equal(normalizeSettings({ pageTranslateChrome: 0 }).pageTranslateChrome, false);
+});

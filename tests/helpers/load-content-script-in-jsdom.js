@@ -27,4 +27,8 @@ export const PAGE_TRANSLATION_SCRIPTS = [
   'content/page-translation/page-translation-node-rules.js',
   'content/page-translation/inline-placeholder-codec.js',
   'content/page-translation/dom-segmenter.js',
+  'content/page-translation/page-chrome-detector.js',
+  'content/page-translation/bilingual-placement-rules.js',
+  'content/page-translation/translation-layout-guard.js',
+  'content/page-translation/translation-block-builder.js',
 ];

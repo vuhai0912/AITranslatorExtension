@@ -7,6 +7,8 @@
   "popup.from": "משפה",
   "popup.to": "לשפה",
   "popup.displayMode": "איך התרגום מוצג",
+  "popup.translateChrome": "תרגם את כל הדף",
+  "popup.translateChromeHint": "פעיל: גם התפריטים, הכותרת העליונה והתחתונה מתורגמים. כבוי: רק תוכן הדף.",
   "popup.bilingual": "דו-לשוני",
   "popup.replace": "החלפה",
   "popup.translate": "תרגם",

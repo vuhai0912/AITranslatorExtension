@@ -42,6 +42,7 @@
   pt.collectSegments = function collectSegments(root, options = {}) {
     const maxSegmentChars = options.maxSegmentChars || DEFAULT_MAX_SEGMENT_CHARS;
     const isNodeTranslated = options.isNodeTranslated || (() => false);
+    const isSkippedElement = options.isSkippedElement || (() => false); // page chrome decided by the controller
     const idPrefix = options.idPrefix || 's';
     let counter = options.startIndex || 1;
     const segments = [];
@@ -62,10 +63,15 @@
       return pt.encodeInlineNodes([node]).text.trim().length;
     }
 
+    function isWorthTranslating(text) {
+      const plain = pt.stripPlaceholderTags(text);
+      return pt.hasLetters(plain) && !pt.isUntranslatableText(plain);
+    }
+
     function pushChunk(container, nodes) {
       const encoded = pt.encodeInlineNodes(nodes);
       const text = encoded.text.trim();
-      if (!pt.hasLetters(pt.stripPlaceholderTags(text))) return;
+      if (!isWorthTranslating(text)) return;
       addSegment(container, nodes, text, encoded.placeholders);
     }
 
@@ -112,7 +118,7 @@
 
       const encoded = pt.encodeInlineNodes(nodes);
       const text = encoded.text.trim();
-      if (!pt.hasLetters(pt.stripPlaceholderTags(text))) return;
+      if (!isWorthTranslating(text)) return;
       if (text.length > maxSegmentChars) {
         pushOversizedRun(container, meaningful);
         return;
@@ -143,7 +149,7 @@
     }
 
     function visitBlock(element) {
-      if (pt.isSkippedSubtree(element)) return;
+      if (pt.isSkippedSubtree(element) || isSkippedElement(element)) return;
       if (element.shadowRoot) groupChildren(element.shadowRoot, [...element.shadowRoot.childNodes]);
       groupChildren(element, [...element.childNodes]);
     }

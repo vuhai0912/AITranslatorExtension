@@ -7,6 +7,8 @@
   "popup.from": "من",
   "popup.to": "إلى",
   "popup.displayMode": "طريقة عرض الترجمة",
+  "popup.translateChrome": "ترجمة الصفحة بأكملها",
+  "popup.translateChromeHint": "مفعّل: ستتم ترجمة القوائم والرأس والتذييل أيضًا. متوقف: محتوى الصفحة فقط.",
   "popup.bilingual": "ثنائي اللغة",
   "popup.replace": "استبدال",
   "popup.translate": "ترجمة",
