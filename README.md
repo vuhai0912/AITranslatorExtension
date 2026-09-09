@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Dịch Thông Minh Bằng AI</strong><br>
-  Dịch nhanh văn bản với AI. Hover để dịch tức thì, bôi đen để dịch nhanh, hỗ trợ UI Tiếng Việt & Dark Mode.
+  Dịch nhanh văn bản với AI. Hover để dịch tức thì, bôi đen để dịch nhanh, dịch cả trang song ngữ, khung dịch văn bản trong Side Panel. Giao diện 21 ngôn ngữ, sáng/tối.
 </p>
 
 <p align="center">
@@ -40,7 +40,7 @@
 | **🖱️ Dịch Khi Hover** | Di chuột qua văn bản để xem bản dịch tức thì trong tooltip |
 | **📝 Dịch Khi Bôi Đen** | Chọn văn bản và nhấp vào biểu tượng dịch để xem bản dịch đầy đủ |
 | **🧾 Khung Dịch Văn Bản** | Mở Side Panel từ popup, gõ hoặc dán văn bản (tối đa 5000 ký tự), tự phát hiện ngôn ngữ nguồn, Ctrl+Enter để dịch, sao chép, đảo chiều |
-| **📄 Dịch Cả Trang** | Nút "Dịch trang này" trong popup: song ngữ (bản dịch dưới từng đoạn) hoặc thay thế tại chỗ, ưu tiên vùng đang xem và nội dung chính, dịch cả iframe, nội dung tải thêm và thuộc tính (alt, title, placeholder). AI bám thuật ngữ nhờ "hồ sơ trang" lập một lần cho mỗi trang. Nút "Hiện bản gốc" khôi phục tức thì |
+| **📄 Dịch Cả Trang** | Nút "Dịch" trong popup: song ngữ (bản dịch trong hộp nền hồng nhạt dưới từng đoạn, chữ ngắn hiện cùng dòng) hoặc thay thế tại chỗ; mỗi đoạn đang dịch có vòng xoay nhỏ. Bỏ qua menu, header, footer như Immersive Translate (bật công tắc "Dịch toàn trang" nếu muốn dịch hết). Ưu tiên vùng đang xem và nội dung chính, dịch cả iframe, nội dung tải thêm và thuộc tính (alt, title, placeholder). AI bám thuật ngữ nhờ "hồ sơ trang" lập một lần cho mỗi trang. Nút "Hiện bản gốc" khôi phục tức thì |
 | **🌍 Hỗ Trợ 50+ Ngôn Ngữ** | Dịch sang/từ hơn 50 ngôn ngữ phổ biến trên thế giới |
 | **⚙️ Trang Cài Đặt** | Popup chỉ giữ hành động trên trang hiện tại; giao diện sáng/tối, ngôn ngữ UI, ngôn ngữ đích mặc định, tra cứu khi di chuột và danh sách trang đã tắt nằm ở trang Cài đặt (bánh răng trong popup). Mọi thay đổi tự lưu |
 | **🎨 Chế Độ Tối/Sáng** | Hỗ trợ Dark Mode và Light Mode theo sở thích |
@@ -72,22 +72,24 @@ Extension hỗ trợ dịch sang/từ hơn **50 ngôn ngữ** bao gồm:
 ### Giao Diện Popup (Light Mode)
 ```
 ┌─────────────────────────────────────┐
-│  🌐  AI Translator                  │
+│  🌐  AI Translator      [khung] [⚙] │
 ├─────────────────────────────────────┤
-│  Giao diện:    ☀️ ────●─── 🌙       │
-│  Ngôn ngữ UI:  VI ────●─── EN       │
+│  Dịch trang này                     │
+│  TỪ                 SANG            │
+│  [🇬🇧 Tiếng Anh ▼] → [🇻🇳 Tiếng Việt ▼] │
+│  [ Song ngữ ] [ Thay thế ]          │
+│  ─────────────────────────────────  │
+│  Dịch toàn trang            (   ●)  │
+│  [       ✨ Dịch        ]           │
 ├─────────────────────────────────────┤
-│  Dịch sang:   [Tiếng Việt     ▼]   │
-│  ☑ Tra cứu khi di chuột            │
-│  ☐ Tắt dịch khi di chuột trên...   │
+│  Tắt tra cứu khi di chuột   (   ●)  │
 ├─────────────────────────────────────┤
-│  ℹ️ Chọn văn bản và nhấp vào biểu   │
-│  tượng dịch để dịch tức thì        │
-│  Dịch bằng AI mới nhất             │
-├─────────────────────────────────────┤
-│         [  Lưu cài đặt  ]          │
+│  🖱 Bôi đen văn bản trên trang rồi   │
+│     bấm biểu tượng để dịch nhanh.   │
 └─────────────────────────────────────┘
 ```
+Mọi thay đổi tự lưu, không có nút Lưu. Chủ đề và ngôn ngữ giao diện nằm ở
+trang Cài đặt (bánh răng góc phải).
 
 ### Tính Năng Dịch Khi Hover
 Khi di chuột qua văn bản tiếng nước ngoài, tooltip hiển thị bản dịch:
@@ -176,7 +178,7 @@ Popup (bấm icon) chỉ chứa hành động trên trang hiện tại. Mọi th
 | **Từ -> Sang** | "Từ" mặc định "Tự nhận (ngôn ngữ phát hiện)", chọn lại được khi nhận sai (chỉ cho lần dịch này); "Sang" là ngôn ngữ đích dùng chung cho bôi đen, di chuột, khung dịch và dịch trang; cả hai là dropdown có ô tìm kiếm | Tự nhận / Tiếng Việt |
 | **Song ngữ / Thay thế** | Bản dịch dưới từng đoạn trong hộp nền hồng nhạt; chữ ngắn hiện inline cùng dòng, nhãn làm thanh cố định tràn thì thay tại chỗ, không đủ chỗ thì giữ nguyên và hiện bản dịch ở tooltip; hoặc thay hẳn văn bản gốc; đoạn đang gửi dịch có vòng xoay nhỏ ngay sau chữ | Song ngữ |
 | **Dịch toàn trang** | Mặc định tắt: menu, header, footer giữ nguyên như Immersive Translate (tra cứu khi di chuột vẫn dùng được); bật để dịch cả menu, header và footer | Tắt |
-| **Dịch trang này / Hiện bản gốc** | Nút chính; chip bên cạnh tiêu đề hiện ngôn ngữ phát hiện; mờ khi trang đã là ngôn ngữ đích | |
+| **Dịch / Hiện bản gốc** | Nút chính; ngôn ngữ phát hiện được hiện ngay trong ô "Từ" (mục "Tự nhận"); nút mờ khi trang đã là ngôn ngữ đích | |
 | **Tắt tra cứu khi di chuột trên trang này** | Công tắc theo hostname | Tắt |
 
 Trang Cài đặt (bánh răng trong popup, hoặc chuột phải icon > Tùy chọn):
@@ -206,6 +208,9 @@ Extension sử dụng 2 nguồn dịch:
 AITranslatorExtension/
 ├── 📄 README.md                    # File này
 ├── 📄 .gitignore                   # Git ignore rules
+├── 📄 package.json                 # Script test/check, devDependency jsdom (pnpm)
+├── 📁 scripts/                     # syntax-check, generate-locale-catalogs, review-locale-catalogs
+├── 📁 tests/                       # 25 file test node:test (+ helpers/load-content-script-in-jsdom.js)
 │
 └── 📁 translator-extension/        # Source code của extension
     ├── 📄 manifest.json            # Chrome extension manifest (v3)
@@ -215,11 +220,14 @@ AITranslatorExtension/
     │   ├── install-token-store.js  # Xin/lưu install token
     │   ├── translation-api-client.js # Gọi API kèm X-Install-Token, tự xin lại token khi 401
     │   ├── translation-api-error.js
+    │   ├── content-script-injector.js  # Chèn content script vào tab mở trước khi cài/cập nhật
+    │   ├── localized-error-message.js  # Nạp catalog trong service worker để dịch câu lỗi
     │   ├── context-menu.js         # Menu chuột phải
     │   ├── message-router.js       # Định tuyến message từ content/popup
     │   └── page-translation-orchestrator.js  # Trạng thái dịch trang theo tab, badge, proxy tới server
     ├── 📁 content/                 # Content scripts, nạp theo thứ tự trong manifest
     │   ├── translation-namespace-and-ui-guards.js  # Namespace chung globalThis.AITranslator
+    │   ├── in-page-notice-toast.js  # Hộp thông báo lỗi góc dưới trang
     │   ├── spinner-styles.js
     │   ├── settings-sync.js
     │   ├── hover-tooltip-view.js
@@ -252,6 +260,7 @@ AITranslatorExtension/
     │   └── side-panel-draft-store.js         # Lưu draft vào chrome.storage.session
     ├── 📁 shared/                  # Dùng chung cho popup + side panel (ES module)
     │   ├── supported-languages.js  # Danh sách 55 ngôn ngữ (nguồn duy nhất)
+    │   ├── source-language-options.js  # Mục "Tự nhận (ngôn ngữ phát hiện)" + danh sách nguồn (popup, side panel)
     │   ├── language-dropdown.js / .css     # Dropdown ngôn ngữ có ô tìm kiếm (popup, options, side panel), tuỳ chọn hiện cờ
     │   ├── language-flags.js       # Ánh xạ ngôn ngữ -> cờ trong flags/ (flag-icons, MIT) cho popup, side panel, Cài đặt
     │   ├── translation-error-messages.js     # Thông báo lỗi VI/EN theo mã lỗi server
@@ -275,7 +284,7 @@ AITranslatorExtension/
 
 ### Kiểm thử
 
-Thư mục gốc repo có `package.json` chỉ để chạy tool (không có dependency):
+Thư mục gốc repo có `package.json` chỉ để chạy tool (devDependency duy nhất là `jsdom` cho test):
 
 ```bash
 node --test "tests/**/*.test.js"      # unit test các module thuần (node:test)
@@ -341,34 +350,42 @@ phải liệt kê id của extension trong `ALLOWED_ORIGINS`.
 ### Chrome APIs Sử Dụng
 
 ```javascript
-// Storage - Lưu trữ settings
-chrome.storage.sync.get()
-chrome.storage.sync.set()
-chrome.storage.onChanged.addListener()
+// Storage - cài đặt đồng bộ, install token, draft side panel
+chrome.storage.sync.get() / set() / onChanged
+chrome.storage.local.get() / set()      // install token, apiBaseUrlOverride khi dev
+chrome.storage.session.get() / set()    // draft của khung dịch văn bản
 
 // Context Menus - Menu chuột phải
-chrome.contextMenus.create()
-chrome.contextMenus.onClicked.addListener()
+chrome.contextMenus.create() / onClicked
 
-// Scripting - Chạy script trong tab
+// Scripting - chèn content script vào tab mở trước khi cài
 chrome.scripting.executeScript()
 
 // Messaging - Giao tiếp giữa các script
-chrome.runtime.sendMessage()
-chrome.runtime.onMessage.addListener()
+chrome.runtime.sendMessage() / onMessage / onInstalled
+chrome.runtime.getURL()          // nạp cờ SVG trong flags/
+chrome.runtime.getManifest()     // số phiên bản ở trang Cài đặt
+chrome.runtime.openOptionsPage()
 chrome.tabs.sendMessage()
 
-// Tabs - Tương tác với tabs
-chrome.tabs.query()
-chrome.tabs.reload()
+// Tabs + badge - trạng thái dịch trang theo tab
+chrome.tabs.query() / reload() / onUpdated / onRemoved
+chrome.action.setBadgeText() / setBadgeBackgroundColor()
+
+// Side panel và phát hiện ngôn ngữ offline
+chrome.sidePanel.open()
+chrome.i18n.detectLanguage()     // phát hiện ngôn ngữ, không gọi mạng
+chrome.i18n.getMessage()         // tên/mô tả trên Store
 ```
 
 ### External APIs
 
 | API | URL | Mục Đích |
 |-----|-----|----------|
-| Google Translate (Unofficial) | `translate.googleapis.com/translate_a/single` | Hover translate |
-| AI Translator | `translate-api.vuhai.io.vn/api/translate` | Select / context menu translate (powered by the latest AI) |
+| Google Translate (Unofficial) | `translate.googleapis.com/translate_a/single` | Hover translate, và fallback khi AI lỗi |
+| AI Translator | `translate-api.vuhai.io.vn/api/translate` | Bôi đen, menu chuột phải, khung dịch văn bản |
+| AI Translator | `.../api/page-profile`, `.../api/translate/batch` | Dịch cả trang: hồ sơ trang rồi dịch theo batch |
+| AI Translator | `.../api/install-token` | Xin install token cho mỗi bản cài |
 
 ---
 
@@ -376,23 +393,41 @@ chrome.tabs.reload()
 
 ### Color Palette
 
+Nguồn duy nhất: `translator-extension/shared/theme-variables.css` (trang đặt
+`data-theme="dark"` trên `<body>` để đổi). Các token chính:
+
 #### Light Theme
 ```css
---bg-color: #ffffff;
---text-color: #333333;
---primary-color: #4a6bef;
---secondary-color: #f7f9ff;
---border-color: #e0e6ff;
+--bg-color: #ffffff;        /* nền thẻ */
+--page-bg: #f3f5fb;         /* nền sau các thẻ ở popup và Cài đặt */
+--tip-bg: #eef1fb;          /* ô mẹo, nút đảo chiều ở side panel */
+--text-color: #1e293b;
+--text-muted: #64748b;
+--primary-color: #4f46e5;
+--secondary-color: #f8fafc;
+--border-color: #e2e8f0;
+--input-border: #cbd5e1;
+--header-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+--accent-glow: rgba(79, 70, 229, 0.25);
 ```
 
 #### Dark Theme
 ```css
---bg-color: #152039;
---text-color: #e0e0e0;
---primary-color: #5d7aff;
---secondary-color: #2a2f45;
---border-color: #3a3f52;
+--bg-color: #0f172a;
+--page-bg: #0b1220;
+--tip-bg: #1a2240;
+--text-color: #e2e8f0;
+--text-muted: #94a3b8;
+--primary-color: #818cf8;
+--secondary-color: #1e293b;
+--border-color: #334155;
+--header-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+--accent-glow: rgba(129, 140, 248, 0.35);
 ```
+
+Ngoài ra còn `--primary-dark`, `--primary-darker`, `--input-bg`, `--card-shadow`,
+`--scrollbar-track`, `--scrollbar-thumb`, `--hover-overlay`, `--danger-bg`,
+`--danger-text`, `--danger-border`.
 
 ### Animations
 
@@ -408,10 +443,11 @@ chrome.tabs.reload()
 
 | Permission | Lý Do |
 |------------|-------|
-| **storage** | Lưu trữ cài đặt người dùng |
+| **storage** | Lưu cài đặt (sync), install token (local), draft side panel (session) |
 | **contextMenus** | Tạo menu "Dịch với AI Translator" khi right-click |
 | **activeTab** | Truy cập tab hiện tại để lấy văn bản đã chọn |
-| **scripting** | Chạy script để đọc selection khi dùng context menu |
+| **scripting** | Đọc selection khi dùng context menu; chèn content script vào tab mở trước khi cài/cập nhật |
+| **sidePanel** | Mở khung dịch văn bản (Chrome 116+) |
 
 ---
 
