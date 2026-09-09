@@ -15,7 +15,8 @@ function fold(text) {
   return String(text || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
 }
 
-export function createLanguageDropdown(host, { languages: initialLanguages, value = null, strings = {}, labelledBy = null, onChange = () => {} }) {
+// icons: show each entry's `flag` image (side panel); entries without one get no image.
+export function createLanguageDropdown(host, { languages: initialLanguages, value = null, strings = {}, labelledBy = null, icons = false, onChange = () => {} }) {
   const doc = host.ownerDocument;
   const win = doc.defaultView;
   const idBase = host.id || `lang-dropdown-${(instanceCounter += 1)}`;
@@ -39,6 +40,15 @@ export function createLanguageDropdown(host, { languages: initialLanguages, valu
   trigger.setAttribute('aria-haspopup', 'listbox');
   trigger.setAttribute('aria-expanded', 'false');
   if (labelledBy) trigger.setAttribute('aria-labelledby', `${labelledBy} ${trigger.id}`);
+  const flagImage = (language) => {
+    const image = make('img', 'lang-dropdown-flag');
+    image.alt = '';
+    if (language && language.flag) image.src = language.flag;
+    else image.hidden = true;
+    return image;
+  };
+  const triggerFlag = icons ? flagImage(null) : null;
+  if (triggerFlag) trigger.append(triggerFlag);
   const label = make('span', 'lang-dropdown-label');
   trigger.append(label);
   trigger.insertAdjacentHTML('beforeend', CHEVRON_SVG);
@@ -62,13 +72,17 @@ export function createLanguageDropdown(host, { languages: initialLanguages, valu
   host.append(trigger, panel);
 
   const items = new Map();
+  const labels = new Map(); // code -> the option's text span
   for (const language of languages) {
     const item = make('li', 'lang-dropdown-option');
     item.id = `${idBase}-option-${language.code}`;
     item.setAttribute('role', 'option');
     item.dataset.code = language.code;
     item.innerHTML = `<span></span>${CHECK_SVG}`;
-    item.firstChild.textContent = language.label;
+    if (icons) item.prepend(flagImage(language));
+    const text = item.querySelector('span');
+    text.textContent = language.label;
+    labels.set(language.code, text);
     item.addEventListener('mousedown', (event) => event.preventDefault()); // keep focus in the search box
     item.addEventListener('click', () => select(language.code));
     list.append(item);
@@ -84,6 +98,11 @@ export function createLanguageDropdown(host, { languages: initialLanguages, valu
   function renderLabel() {
     const language = languages.find((l) => l.code === current);
     label.textContent = language ? language.shortLabel || language.label : ''; // the closed control has little room
+    if (triggerFlag) {
+      triggerFlag.hidden = !(language && language.flag);
+      if (language && language.flag) triggerFlag.src = language.flag;
+      else triggerFlag.removeAttribute('src');
+    }
     for (const [code, item] of items) item.setAttribute('aria-selected', String(code === current));
   }
 
@@ -177,7 +196,7 @@ export function createLanguageDropdown(host, { languages: initialLanguages, valu
   // Swaps labels (same codes) when the interface language changes.
   function setLanguages(next) {
     languages = next.filter((l) => items.has(l.code));
-    for (const language of languages) items.get(language.code).firstChild.textContent = language.label;
+    for (const language of languages) labels.get(language.code).textContent = language.label;
     renderLabel();
   }
 

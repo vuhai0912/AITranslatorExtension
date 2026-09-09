@@ -38,9 +38,15 @@ test('starts on automatic detection with the swap disabled until a source langua
   assert.equal(document.getElementById('swap').disabled, true);
   assert.equal(labelOf('from'), 'Tự nhận');
 
+  const fromFlag = document.querySelector('#from .lang-dropdown-trigger .lang-dropdown-flag');
+  assert.equal(fromFlag.hidden, true, 'no flag before anything is detected');
+
   bar.setDetected('en');
   assert.equal(bar.sourceCode(), 'en');
   assert.equal(labelOf('from'), 'Tiếng Anh', 'the closed control names the detected language');
+  assert.equal(fromFlag.hidden, false);
+  assert.ok(fromFlag.getAttribute('src').endsWith('gb.svg'), 'and shows its flag');
+  assert.ok(document.querySelector('#to .lang-dropdown-trigger .lang-dropdown-flag').getAttribute('src').endsWith('vn.svg'));
   assert.equal(document.getElementById('swap').disabled, false);
 
   bar.setDetected('vi');

@@ -1,4 +1,6 @@
 @import url("../shared/theme-variables.css");
+@import url("../shared/form-toggles.css");
+@import url("../shared/form-feedback.css");
 @import url("../shared/language-dropdown.css");
 
 * {
@@ -25,39 +27,75 @@ body {
     min-height: 100%;
 }
 
+/* Header: gradient with a soft highlight sweep, logo in a frosted tile */
 .panel-header {
+    position: relative;
+    overflow: hidden;
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 14px 18px;
+    gap: 14px;
+    padding: 18px 20px;
     background: var(--header-gradient);
     color: white;
     box-shadow: 0 2px 12px rgba(79, 70, 229, 0.25);
 }
 
+.panel-header::after {
+    content: "";
+    position: absolute;
+    right: -60px;
+    top: -90px;
+    width: 260px;
+    height: 200px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    pointer-events: none;
+}
+
+.panel-logo-tile {
+    position: relative;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
 .panel-logo {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
 }
 
 .panel-header h1 {
-    font-size: 18px;
+    position: relative;
+    font-size: 20px;
     font-weight: 700;
     letter-spacing: -0.01em;
 }
 
 .panel-subtitle {
-    font-size: 12px;
+    position: relative;
+    font-size: 13px;
     opacity: 0.85;
 }
 
-/* Language bar: From picker, swap, To picker on one row, captions above */
+.panel-body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px 20px 8px;
+}
+
+/* Language bar: From picker, swap tile, To picker on one row, captions above */
 .language-bar {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
-    gap: 8px;
+    gap: 10px;
     align-items: end;
-    padding: 16px 18px 12px;
 }
 
 .language-side {
@@ -67,15 +105,42 @@ body {
 .field-caption {
     display: block;
     margin-bottom: 6px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     color: var(--text-muted);
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.06em;
 }
 
 .swap-button {
-    margin-bottom: 1px;
+    width: 46px;
+    height: 46px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--tip-bg);
+    color: var(--primary-color);
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(79, 70, 229, 0.12);
+    transition: background 0.2s, transform 0.2s;
+}
+
+.swap-button svg {
+    width: 20px;
+    height: 20px;
+}
+
+.swap-button:hover:not(:disabled) {
+    background: var(--accent-glow);
+    transform: scale(1.05);
+}
+
+.swap-button:disabled {
+    opacity: 0.45;
+    cursor: default;
+    box-shadow: none;
 }
 
 textarea:focus-visible,
@@ -84,62 +149,35 @@ button:focus-visible {
     box-shadow: 0 0 0 3px var(--accent-glow);
 }
 
-.icon-button {
-    width: 38px;
-    height: 38px;
-    border: 1px solid var(--input-border);
-    border-radius: 8px;
-    background: var(--input-bg);
-    color: var(--primary-color);
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: background 0.2s, transform 0.2s;
-}
-
-.icon-button:hover:not(:disabled) {
-    background: var(--secondary-color);
-    transform: scale(1.05);
-}
-
-.icon-button:disabled {
-    opacity: 0.4;
-    cursor: default;
-}
-
-.source-section {
-    padding: 0 18px;
-}
-
 .source-box {
     position: relative;
 }
 
 textarea {
     width: 100%;
-    min-height: 150px;
+    min-height: 220px;
     resize: vertical;
-    padding: 12px 40px 12px 12px;
+    padding: 14px 44px 14px 14px;
     border: 1px solid var(--input-border);
-    border-radius: 10px;
+    border-radius: 12px;
     background: var(--input-bg);
     color: var(--text-color);
     font: inherit;
-    line-height: 1.5;
+    font-size: 15px;
+    line-height: 1.55;
 }
 
 [dir="rtl"] textarea {
-    padding: 12px 12px 12px 40px;
+    padding: 14px 14px 14px 44px;
 }
 
 /* Clear button in the corner of the source box, like Google Translate */
 .clear-button {
     position: absolute;
-    top: 8px;
-    inset-inline-end: 8px;
-    width: 28px;
-    height: 28px;
+    top: 10px;
+    inset-inline-end: 10px;
+    width: 30px;
+    height: 30px;
     border: none;
     border-radius: 50%;
     background: transparent;
@@ -150,6 +188,11 @@ textarea {
     justify-content: center;
 }
 
+.clear-button svg {
+    width: 18px;
+    height: 18px;
+}
+
 .clear-button:hover {
     background: var(--secondary-color);
     color: var(--text-color);
@@ -157,9 +200,10 @@ textarea {
 
 .source-meta {
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    padding: 6px 2px 0;
-    font-size: 12px;
+    padding: 8px 2px 0;
+    font-size: 13px;
     color: var(--text-muted);
 }
 
@@ -168,33 +212,35 @@ textarea {
     font-weight: 600;
 }
 
+.shortcut-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.shortcut-hint svg {
+    width: 22px;
+    height: 22px;
+    padding: 2px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    color: var(--text-muted);
+}
+
 .primary-button {
-    margin: 14px 18px 0;
-    padding: 11px 16px;
-    border: none;
-    border-radius: 10px;
-    background: var(--header-gradient);
-    color: white;
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
-    transition: opacity 0.2s, transform 0.2s;
+    padding: 15px 16px;
+    font-size: 16px;
 }
 
-.primary-button:hover:not(:disabled) {
-    transform: translateY(-1px);
-}
-
-.primary-button:disabled {
-    opacity: 0.6;
-    cursor: default;
+.primary-button svg {
+    width: 20px;
+    height: 20px;
 }
 
 .error-banner {
-    margin: 12px 18px 0;
     padding: 10px 12px;
     border: 1px solid var(--danger-border);
-    border-radius: 8px;
+    border-radius: 10px;
     background: var(--danger-bg);
     color: var(--danger-text);
     font-size: 13px;
@@ -202,9 +248,8 @@ textarea {
 
 /* Result card: target language name, source badge, copy, then the text */
 .result-section {
-    margin: 14px 18px 0;
     border: 1px solid var(--border-color);
-    border-radius: 10px;
+    border-radius: 12px;
     background: var(--secondary-color);
     overflow: hidden;
 }
@@ -213,7 +258,7 @@ textarea {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 10px 12px 8px;
+    padding: 10px 14px 8px;
     border-bottom: 1px solid var(--border-color);
 }
 
@@ -241,13 +286,13 @@ textarea {
     background: none;
     color: var(--primary-color);
     font: inherit;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
 }
 
 .result-text {
-    padding: 12px;
+    padding: 14px;
     font-size: 15px;
     line-height: 1.6;
     white-space: pre-wrap;
@@ -255,14 +300,22 @@ textarea {
     user-select: text;
 }
 
+/* Footer: the tagline between two thin rules */
 .panel-footer {
     margin-top: auto;
-    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px 18px;
     font-size: 12px;
     color: var(--text-muted);
     text-align: center;
 }
 
-.hidden {
-    display: none !important;
+.panel-footer::before,
+.panel-footer::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border-color);
 }

@@ -1,6 +1,7 @@
 import { createLanguageDropdown } from '../shared/language-dropdown.js';
 import { localizedLanguageOptions } from '../shared/supported-languages.js';
 import { AUTO_SOURCE, buildSourceLanguageOptions, effectiveSourceLanguage } from '../shared/source-language-options.js';
+import { withFlags, flagUrlFor } from '../shared/language-flags.js';
 
 // Language bar of the side panel, laid out like Google Translate and DeepL:
 // a "From" picker (automatic detection first, its label naming what was
@@ -15,21 +16,31 @@ export function createLanguageBar({
   const t = (key, params) => getT()(key, params);
   const strings = () => ({ search: t('picker.search'), noResults: t('picker.noResults') });
 
+  // The automatic entry borrows the detected language's flag, so the closed
+  // control reads "flag + English" once something was typed.
+  const sourceOptions = () => {
+    const options = withFlags(buildSourceLanguageOptions({ uiLang, detectedCode, t }));
+    const detected = effectiveSourceLanguage(AUTO_SOURCE, detectedCode);
+    options[0].flag = detected ? flagUrlFor(detected) : null;
+    return options;
+  };
   const source = createLanguageDropdown(sourceHost, {
-    languages: buildSourceLanguageOptions({ uiLang, detectedCode, t }),
+    languages: sourceOptions(),
     value: sourceValue,
     strings: strings(),
     labelledBy: 'sourceLanguageLabel',
+    icons: true,
     onChange: () => {
       renderSwap();
       onChange();
     },
   });
   const target = createLanguageDropdown(targetHost, {
-    languages: localizedLanguageOptions(uiLang),
+    languages: withFlags(localizedLanguageOptions(uiLang)),
     value: targetValue,
     strings: strings(),
     labelledBy: 'targetLanguageLabel',
+    icons: true,
     onChange: () => {
       renderSwap();
       onChange();
@@ -48,7 +59,7 @@ export function createLanguageBar({
     const key = `${uiLang}|${detectedCode || ''}`;
     if (sourceOptionsFor === key) return;
     sourceOptionsFor = key;
-    source.setLanguages(buildSourceLanguageOptions({ uiLang, detectedCode, t }));
+    source.setLanguages(sourceOptions());
     source.setStrings(strings());
   }
 
@@ -77,7 +88,7 @@ export function createLanguageBar({
       uiLang = lang;
       sourceOptionsFor = '';
       renderSourceOptions();
-      target.setLanguages(localizedLanguageOptions(lang));
+      target.setLanguages(withFlags(localizedLanguageOptions(lang)));
       target.setStrings(strings());
     },
   };

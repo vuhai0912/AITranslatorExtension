@@ -243,6 +243,7 @@ AITranslatorExtension/
     │       ├── attribute-translator.js          # alt, title, placeholder, aria-label, value
     │       ├── page-translation-styles.js
     │       └── page-translation-controller.js   # Điều phối per frame, message với background
+    ├── 📁 flags/                   # 50 cờ SVG 4x3 từ flag-icons (MIT, LICENSE.txt kèm theo), Serbia và Tây Ban Nha dùng bản dân sự cho nhẹ
     ├── 📁 sidepanel/               # Khung dịch văn bản (Side Panel, Chrome 116+)
     │   ├── side-panel.html / .css / .js
     │   ├── side-panel-language-bar.js        # Hàng Từ / đảo chiều / Sang (tự nhận ngôn ngữ, chọn lại được)
@@ -251,7 +252,8 @@ AITranslatorExtension/
     │   └── side-panel-draft-store.js         # Lưu draft vào chrome.storage.session
     ├── 📁 shared/                  # Dùng chung cho popup + side panel (ES module)
     │   ├── supported-languages.js  # Danh sách 55 ngôn ngữ (nguồn duy nhất)
-    │   ├── language-dropdown.js / .css     # Dropdown ngôn ngữ có ô tìm kiếm (popup, options, side panel)
+    │   ├── language-dropdown.js / .css     # Dropdown ngôn ngữ có ô tìm kiếm (popup, options, side panel), tuỳ chọn hiện cờ
+    │   ├── language-flags.js       # Ánh xạ ngôn ngữ -> cờ trong flags/ (flag-icons, MIT; chỉ side panel hiện cờ)
     │   ├── translation-error-messages.js     # Thông báo lỗi VI/EN theo mã lỗi server
     │   ├── ui-theme-and-language.js
     │   ├── settings-store.js       # Đọc/ghi/validate cài đặt trong chrome.storage.sync

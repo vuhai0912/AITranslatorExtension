@@ -125,6 +125,20 @@
     white-space: nowrap;
 }
 
+/* Flag next to the language name (dropdowns created with icons: true) */
+.lang-dropdown-flag {
+    flex: none;
+    width: 20px;
+    height: 15px;
+    border-radius: 3px;
+    object-fit: cover;
+    box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.1);
+}
+
+.lang-dropdown-flag[hidden] {
+    display: none;
+}
+
 .lang-dropdown-option svg {
     flex: none;
     width: 16px;
