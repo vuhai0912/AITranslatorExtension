@@ -1,6 +1,6 @@
 import { createLanguageDropdown } from './shared/language-dropdown.js';
 import { localizedLanguageOptions, localizedLanguageName } from './shared/supported-languages.js';
-import { AUTO_SOURCE, buildSourceLanguageOptions, effectiveSourceLanguage } from './popup-source-language-options.js';
+import { AUTO_SOURCE, buildSourceLanguageOptions, effectiveSourceLanguage } from './shared/source-language-options.js';
 import { translationErrorMessage } from './shared/translation-error-messages.js';
 
 // "Translate this page" card in the popup: a from -> to row (source picker

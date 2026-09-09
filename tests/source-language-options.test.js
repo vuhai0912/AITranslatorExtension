@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { AUTO_SOURCE, buildSourceLanguageOptions, effectiveSourceLanguage } from '../translator-extension/popup-source-language-options.js';
+import { AUTO_SOURCE, buildSourceLanguageOptions, effectiveSourceLanguage } from '../translator-extension/shared/source-language-options.js';
 import { SUPPORTED_LANGUAGES } from '../translator-extension/shared/supported-languages.js';
 
 const t = (key, params = {}) => ({

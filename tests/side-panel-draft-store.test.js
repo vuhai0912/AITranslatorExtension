@@ -27,6 +27,19 @@ test('load returns null when nothing was saved', async () => {
   assert.equal(await store.load(), null);
 });
 
+test('a picked source language round-trips; automatic detection is not stored', async () => {
+  const storage = fakeStorage();
+  const store = createDraftStore({ storage, timers: fakeTimers() });
+
+  store.save({ text: 'Bonjour', targetLang: 'vi', sourceLang: 'fr' });
+  await store.flush();
+  assert.deepEqual(await store.load(), { text: 'Bonjour', targetLang: 'vi', sourceLang: 'fr' });
+
+  store.save({ text: 'Hello', targetLang: 'vi', sourceLang: undefined });
+  await store.flush();
+  assert.deepEqual(await store.load(), { text: 'Hello', targetLang: 'vi' });
+});
+
 test('save is debounced: only the last draft within the window is written', async () => {
   const storage = fakeStorage();
   const timers = fakeTimers();

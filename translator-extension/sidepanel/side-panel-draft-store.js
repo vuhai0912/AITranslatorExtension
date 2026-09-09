@@ -22,8 +22,10 @@ export function createDraftStore({ storage, timers = globalThis, debounceMs = 30
     }
   }
 
+  // sourceLang is kept only when the user picked one (automatic detection is the default).
   function save(draft) {
     pendingDraft = { text: draft.text, targetLang: draft.targetLang };
+    if (draft.sourceLang) pendingDraft.sourceLang = draft.sourceLang;
     cancelTimer();
     timerId = timers.setTimeout(write, debounceMs);
   }
@@ -36,7 +38,10 @@ export function createDraftStore({ storage, timers = globalThis, debounceMs = 30
   async function load() {
     const data = await storage.get(DRAFT_STORAGE_KEY);
     const draft = data && data[DRAFT_STORAGE_KEY];
-    return draft && typeof draft.text === 'string' ? { text: draft.text, targetLang: draft.targetLang } : null;
+    if (!draft || typeof draft.text !== 'string') return null;
+    const loaded = { text: draft.text, targetLang: draft.targetLang };
+    if (draft.sourceLang) loaded.sourceLang = draft.sourceLang;
+    return loaded;
   }
 
   async function clear() {

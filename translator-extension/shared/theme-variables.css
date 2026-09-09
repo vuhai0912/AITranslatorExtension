@@ -3,6 +3,8 @@
 :root {
     /* Light theme - refined indigo/violet accent + neutral slate */
     --bg-color: #ffffff;
+    --page-bg: #f3f5fb; /* behind the cards of popup and options */
+    --tip-bg: #eef1fb; /* soft box for usage tips */
     --text-color: #1e293b;
     --text-muted: #64748b;
     --primary-color: #4f46e5;
@@ -26,6 +28,8 @@
 /* Dark theme variables */
 body[data-theme="dark"] {
     --bg-color: #0f172a;
+    --page-bg: #0b1220;
+    --tip-bg: #1a2240;
     --text-color: #e2e8f0;
     --text-muted: #94a3b8;
     --primary-color: #818cf8;

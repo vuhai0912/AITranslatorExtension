@@ -11,10 +11,16 @@
     box-sizing: border-box;
 }
 
+/* Chrome sizes the popup window to the document; sub-pixel rounding can leave
+   a 1px overflow that would show a scrollbar, so the root never scrolls. */
+html {
+    overflow: hidden;
+}
+
 body {
     font-family: 'Inter', 'Segoe UI Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
     width: 320px;
-    background-color: var(--bg-color);
+    background-color: var(--page-bg);
     color: var(--text-color);
     transition: background-color 0.3s, color 0.3s;
 }
@@ -23,31 +29,40 @@ body {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 10px 10px 10px 18px;
+    padding: 10px 10px 10px 16px;
     background: var(--header-gradient);
     color: #ffffff;
     box-shadow: 0 2px 12px rgba(79, 70, 229, 0.25);
 }
 
 .popup-logo {
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
 }
 
 .popup-header h1 {
     flex: 1;
-    font-size: 17px;
+    font-size: 18px;
     font-weight: 700;
     letter-spacing: -0.01em;
 }
 
 .header-actions {
     display: flex;
-    gap: 2px;
+    gap: 6px;
 }
 
+/* Frosted pills so the white icons stand out on the gradient */
 .popup-header .icon-button {
     color: #ffffff;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 10px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+}
+
+.popup-header .icon-button:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.32);
 }
 
 .popup-body {
@@ -58,31 +73,44 @@ body {
 }
 
 .card-title {
-    margin: 0 0 12px;
-    font-size: 15px;
-    font-weight: 600;
+    margin: 0 0 14px;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
     color: var(--text-color);
 }
 
 .lang-pair {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    gap: 8px;
+    gap: 6px;
     align-items: end;
-    margin-bottom: 10px;
+    margin-bottom: 14px;
 }
 
 .lang-pair-side {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
     min-width: 0;
 }
 
+/* Two pickers share 320px: tighter padding and chevron so "Vietnamese" fits without an ellipsis */
+.lang-pair .lang-dropdown-trigger {
+    gap: 4px;
+    padding-inline: 9px 6px;
+    font-size: 14px;
+}
+
+.lang-pair .lang-dropdown-trigger svg {
+    width: 14px;
+    height: 14px;
+}
+
 .field-caption {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--text-muted);
 }
@@ -90,7 +118,7 @@ body {
 .lang-pair-arrow {
     width: 16px;
     height: 16px;
-    margin-bottom: 11px;
+    margin-bottom: 14px;
     color: var(--text-muted);
 }
 
@@ -98,14 +126,12 @@ body {
     transform: scaleX(-1);
 }
 
-.page-card .segmented {
-    margin-bottom: 12px;
-}
-
-/* "Also translate menus, header and footer" switch sits between the mode and the button */
+/* "Translate the whole page" switch sits under a divider, between the mode and the button */
 .page-card .setting-row {
-    margin-bottom: 12px;
-    font-size: 13px;
+    margin: 12px 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color);
+    font-size: 14px;
 }
 
 /* Status and error lines take no room until they have something to say. */
@@ -119,28 +145,37 @@ body {
     display: none;
 }
 
+.site-card .setting-row {
+    font-size: 14px;
+}
+
 .site-card .hint {
     margin-top: 8px;
 }
 
-/* Usage tip: icon + sentence in a soft box so it reads as guidance, not fine print */
+/* Usage tip: icon, a thin divider, then the sentence in a soft box */
 .tip {
     display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 10px 12px;
-    border: 1px solid var(--border-color);
-    border-radius: 10px;
-    background: var(--secondary-color);
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--tip-bg);
     font-size: 13px;
     line-height: 1.45;
-    color: var(--text-color);
+    color: var(--text-muted);
 }
 
-.tip svg {
+.tip-icon {
     flex: none;
-    width: 18px;
-    height: 18px;
-    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    padding-inline-end: 12px;
+    border-inline-end: 1px solid var(--border-color);
     color: var(--primary-color);
+}
+
+.tip-icon svg {
+    width: 26px;
+    height: 26px;
 }

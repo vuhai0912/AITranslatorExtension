@@ -245,6 +245,8 @@ AITranslatorExtension/
     │       └── page-translation-controller.js   # Điều phối per frame, message với background
     ├── 📁 sidepanel/               # Khung dịch văn bản (Side Panel, Chrome 116+)
     │   ├── side-panel.html / .css / .js
+    │   ├── side-panel-language-bar.js        # Hàng Từ / đảo chiều / Sang (tự nhận ngôn ngữ, chọn lại được)
+    │   ├── side-panel-result-card.js         # Thẻ kết quả: tên ngôn ngữ đích, huy hiệu AI, sao chép
     │   ├── side-panel-language-detection.js  # chrome.i18n.detectLanguage, offline
     │   └── side-panel-draft-store.js         # Lưu draft vào chrome.storage.session
     ├── 📁 shared/                  # Dùng chung cho popup + side panel (ES module)

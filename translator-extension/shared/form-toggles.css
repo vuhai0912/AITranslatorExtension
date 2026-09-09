@@ -5,10 +5,10 @@
 .segmented {
     display: flex;
     gap: 2px;
-    padding: 3px;
+    padding: 4px;
     background: var(--secondary-color);
     border: 1px solid var(--border-color);
-    border-radius: 10px;
+    border-radius: 12px;
 }
 
 .segmented label {
@@ -26,19 +26,21 @@
 .segmented span {
     display: block;
     text-align: center;
-    padding: 7px 8px;
-    border-radius: 8px;
-    font-size: 13px;
+    padding: 9px 8px;
+    border-radius: 9px;
+    font-size: 14px;
     font-weight: 600;
     color: var(--text-muted);
     cursor: pointer;
     transition: background 0.15s, color 0.15s;
 }
 
+/* Selected segment glows in the accent colour, like the design mockup */
 .segmented input:checked + span {
     background: var(--bg-color);
     color: var(--primary-color);
-    box-shadow: 0 1px 3px rgba(2, 6, 23, 0.15);
+    font-weight: 700;
+    box-shadow: 0 0 0 1px var(--accent-glow), 0 3px 12px var(--accent-glow);
 }
 
 .segmented input:focus-visible + span {
@@ -47,17 +49,27 @@
 
 .primary-button {
     width: 100%;
-    padding: 11px 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 14px;
     border: none;
-    border-radius: 10px;
+    border-radius: 12px;
     background: var(--header-gradient);
     color: #ffffff;
     font: inherit;
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 15px;
+    font-weight: 700;
     cursor: pointer;
     box-shadow: 0 4px 14px var(--accent-glow);
     transition: filter 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+
+.primary-button svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
 }
 
 .primary-button:hover:not(:disabled) {
@@ -72,8 +84,8 @@
 }
 
 .icon-button {
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -95,16 +107,16 @@
 }
 
 .icon-button svg {
-    width: 18px;
-    height: 18px;
+    width: 20px;
+    height: 20px;
 }
 
 /* Toggle switch: <label class="switch"><input type="checkbox"><span class="track"></span></label> */
 .switch {
     position: relative;
     flex: none;
-    width: 40px;
-    height: 22px;
+    width: 46px;
+    height: 26px;
 }
 
 .switch input {
@@ -118,7 +130,7 @@
     position: absolute;
     inset: 0;
     background: var(--input-border);
-    border-radius: 11px;
+    border-radius: 13px;
     cursor: pointer;
     transition: background 0.2s;
 }
@@ -128,8 +140,8 @@
     position: absolute;
     top: 3px;
     inset-inline-start: 3px;
-    width: 16px;
-    height: 16px;
+    width: 20px;
+    height: 20px;
     background: #ffffff;
     border-radius: 50%;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
@@ -141,11 +153,11 @@
 }
 
 .switch input:checked + .track::after {
-    transform: translateX(18px);
+    transform: translateX(20px);
 }
 
 [dir="rtl"] .switch input:checked + .track::after {
-    transform: translateX(-18px);
+    transform: translateX(-20px);
 }
 
 .switch input:focus-visible + .track {

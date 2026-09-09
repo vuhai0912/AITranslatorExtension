@@ -1,6 +1,6 @@
-import { localizedLanguageOptions, localizedLanguageName, findLanguageByCode } from './shared/supported-languages.js';
+import { localizedLanguageOptions, localizedLanguageName, findLanguageByCode } from './supported-languages.js';
 
-// Entries of the "From" picker in the popup: automatic detection first (its
+// Entries of the "From" picker (popup and side panel): automatic detection first (its
 // label names what was detected), then every language so the user can
 // correct a wrong detection. Pure functions, unit tested.
 export const AUTO_SOURCE = 'auto';
