@@ -4,6 +4,14 @@
 // spill; scrollable boxes, body and html are left alone. The renderer
 // measures once per batch, so the page is laid out a few times per batch
 // instead of once per segment.
+//
+// A box can overflow for reasons that have nothing to do with us: a tall
+// float (a Wikipedia infobox, a pull quote) sticks out of its container by
+// design, so scrollHeight stays above clientHeight no matter what we insert.
+// Comparing the two heights alone therefore reports a spill on every article
+// with a floated sidebar. What separates a real spill is whether the box
+// absorbed the growth: an auto-height box grows its visible height by the
+// same amount, a fixed-height one does not grow at all.
 (function (ns) {
   const pt = ns.pageTranslation = ns.pageTranslation || {};
   const MAX_DEPTH = 4;
@@ -40,13 +48,20 @@
     return boxes;
   };
 
-  // Remembers each box's content height now; spilled() lists the boxes whose
-  // content has since grown past their visible height.
+  // Remembers each box's content and visible height now; spilled() lists the
+  // boxes that grew content they could not absorb.
   pt.createSpillWatch = function createSpillWatch(boxes) {
     const baseline = new Map();
-    for (const box of boxes) baseline.set(box, box.scrollHeight);
+    for (const box of boxes) baseline.set(box, { scroll: box.scrollHeight, client: box.clientHeight });
+    // A fixed-height box does not grow at all: its visible height is the same
+    // before and after. Anything that made room for the translation absorbed
+    // it, however much overflow a float leaves behind.
+    const grewWithoutMakingRoom = (box) => {
+      const before = baseline.get(box);
+      return box.scrollHeight > before.scroll + 1 && box.clientHeight <= before.client + 1;
+    };
     return {
-      spilled: () => boxes.filter((box) => box.scrollHeight > baseline.get(box) + 1 && box.scrollHeight > box.clientHeight + 1),
+      spilled: () => boxes.filter((box) => grewWithoutMakingRoom(box) && box.scrollHeight > box.clientHeight + 1),
     };
   };
 })(globalThis.AITranslator);

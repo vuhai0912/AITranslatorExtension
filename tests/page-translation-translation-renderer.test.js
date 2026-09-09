@@ -188,6 +188,23 @@ test('a block that spills a fixed-height banner three levels up (through a shado
   assert.ok(document.querySelector('#after > .ait-translation-block'), 'the paragraph outside the banner keeps its block');
 });
 
+test('a section that a tall float overflows is not mistaken for a fixed-height box', () => {
+  // Numbers measured on the English Wikipedia article "Green tea": the infobox
+  // floats out of its section, so scrollHeight stays above clientHeight before
+  // and after. The section did make room for the translations (its own height
+  // grew), so nothing spilled.
+  const { document, pt, segments } = setup('<body><section id="section"><p id="lede">Green tea is a type of tea made from the leaves and buds of Camellia sinensis.</p></section></body>');
+  const section = document.getElementById('section');
+  const translated = () => Boolean(section.querySelector('.ait-translation-block'));
+  Object.defineProperty(section, 'clientHeight', { get: () => (translated() ? 457 : 288) });
+  Object.defineProperty(section, 'scrollHeight', { get: () => (translated() ? 840 : 730) });
+  const renderer = pt.createTranslationRenderer({ mode: 'bilingual' });
+  renderer.renderBatch(segments.map((segment) => ({ segment, translation: { text: 'Trà xanh là một loại trà làm từ lá và chồi của Camellia sinensis.', source: 'ai' } })));
+
+  assert.ok(document.querySelector('#lede > .ait-translation-block'), 'the block survives the float overhang');
+  assert.equal(document.getElementById('lede').hasAttribute('data-ait-title'), false, 'no tooltip fallback');
+});
+
 test('a row that grows with its content (auto height) keeps the inline boxes', () => {
   const { document, pt, segments } = setup(TABS);
   const tabs = document.getElementById('tabs');

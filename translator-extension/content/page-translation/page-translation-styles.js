@@ -15,9 +15,18 @@
   // wrapper): an atomic inline always offers a line-break opportunity before
   // it, so a label that does not fit moves to the next line whole instead of
   // being broken mid-word after the original.
+  // The block wrapper is a flow-root, not a plain block, because of floats.
+  // An atomic inline cannot be split across a float, so an inline box as wide
+  // as the column was pushed below it: on a Wikipedia article the translation
+  // landed under the infobox, ~950px away from its own paragraph. A flow-root
+  // establishes a block formatting context, which browsers keep clear of
+  // floats by narrowing it into the space beside them, so the translation
+  // stays under its paragraph. Giving the inner box `width: fit-content`
+  // would fix the same thing but lose `text-align` (a shrink-to-fit block
+  // ignores it), which left short centred image captions hanging on the left.
   const CSS = `
 .ait-translation-block {
-  display: block !important;
+  display: flow-root !important;
   margin: 0.4em 0 0 !important;
   color: inherit;
   font: inherit;
