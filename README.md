@@ -211,6 +211,7 @@ AITranslatorExtension/
 ├── 📄 package.json                 # Script test/check, devDependency jsdom (pnpm)
 ├── 📁 scripts/                     # syntax-check, generate-locale-catalogs, review-locale-catalogs
 ├── 📁 tests/                       # 25 file test node:test (+ helpers/load-content-script-in-jsdom.js)
+├── 📁 store-assets/                # Ô quảng cáo Chrome Web Store: HTML nguồn + PNG 440x280, 1400x560 (không đóng gói)
 │
 └── 📁 translator-extension/        # Source code của extension
     ├── 📄 manifest.json            # Chrome extension manifest (v3)

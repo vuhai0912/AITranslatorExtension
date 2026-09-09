@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI Translator - marquee promo tile 1400x560</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;800&display=swap" rel="stylesheet">
+<style>
+  /* Chrome Web Store marquee tile. Render at exactly 1400x560 CSS px. */
+  html, body { margin: 0; background: #fff; }
+  body { font-family: Inter, 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif; color: #1e293b; }
+  .marquee { position: relative; width: 1400px; height: 560px; overflow: hidden;
+    background: linear-gradient(120deg, #f8f9ff 0%, #eef1fb 50%, #f4edfc 100%); }
+  .blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .6; }
+  .blob.a { width: 620px; height: 620px; left: -220px; top: -300px; background: #c7d2fe; }
+  .blob.b { width: 560px; height: 560px; right: -160px; bottom: -320px; background: #e9d5ff; }
+  .blob.c { width: 380px; height: 380px; left: 520px; top: -240px; background: #bae6fd; }
+  .dots { position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(79, 70, 229, .12) 1.5px, transparent 1.5px); background-size: 26px 26px; }
+  .content { position: relative; height: 100%; display: flex; align-items: center; padding: 0 96px; gap: 64px; }
+  .intro { flex: 0 0 500px; }
+  .logo { width: 112px; height: 112px; border-radius: 30px; background: rgba(255, 255, 255, .9);
+    box-shadow: 0 16px 40px rgba(79, 70, 229, .18), inset 0 0 0 1px #fff;
+    display: flex; align-items: center; justify-content: center; }
+  .logo img { width: 88px; height: 88px; border-radius: 20px; display: block; }
+  h1 { margin: 26px 0 0; font-size: 56px; line-height: 64px; font-weight: 800; letter-spacing: -.03em; }
+  .intro p { margin: 12px 0 0; font-size: 21px; line-height: 30px; font-weight: 500; color: #64748b; }
+  .pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; max-width: 340px; }
+  .pill { padding: 9px 16px; border-radius: 999px; background: #fff; border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, .06); font-size: 15px; line-height: 20px; font-weight: 600; color: #4338ca; }
+
+  /* Bilingual sample card: the same look as the translation blocks in a page. */
+  .card { flex: 1; background: #fff; border-radius: 24px; padding: 0 0 28px;
+    box-shadow: 0 30px 60px rgba(79, 70, 229, .16), 0 0 0 1px rgba(226, 232, 240, .9); overflow: hidden; }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 16px 22px; border-bottom: 1px solid #eef2f7; background: #fafbff; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .dot.r { background: #fca5a5; } .dot.y { background: #fcd34d; } .dot.g { background: #86efac; }
+  .lang { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #475569;
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 999px; padding: 6px 12px; }
+  .lang img { width: 20px; height: 15px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(15, 23, 42, .1); }
+  .lang svg { width: 16px; height: 16px; color: #94a3b8; }
+  .para { padding: 20px 28px 0; }
+  .src { font-size: 18px; line-height: 28px; color: #1e293b; }
+  .tr { margin-top: 8px; display: inline-block; font-size: 18px; line-height: 28px; color: #1e293b;
+    background: rgba(219, 175, 175, .22); border-radius: 6px; padding: 5px 12px; }
+</style>
+</head>
+<body>
+<div class="marquee">
+  <div class="blob a"></div><div class="blob b"></div><div class="blob c"></div>
+  <div class="dots"></div>
+  <div class="content">
+    <div class="intro">
+      <div class="logo"><img src="../translator-extension/icon.png" alt=""></div>
+      <h1>AI Translator</h1>
+      <p>Bilingual page translation, hover lookup and a text translator, powered by AI.</p>
+      <div class="pills">
+        <span class="pill">Full Page</span>
+        <span class="pill">Hover</span>
+        <span class="pill">Select</span>
+        <span class="pill">Side Panel</span>
+        <span class="pill">50+ Languages</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="bar">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <span class="lang">
+          <img src="../translator-extension/flags/gb.svg" alt=""> English
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m0 0-5-5m5 5-5 5"/></svg>
+          <img src="../translator-extension/flags/vn.svg" alt=""> Vietnamese
+        </span>
+      </div>
+      <div class="para">
+        <div class="src">Coffee is a beverage brewed from roasted, ground coffee beans.</div>
+        <div class="tr">Cà phê là một loại đồ uống được pha từ hạt cà phê rang, xay.</div>
+      </div>
+      <div class="para">
+        <div class="src">It is usually served hot, although iced coffee is common.</div>
+        <div class="tr">Cà phê thường được dùng nóng, dù cà phê đá cũng phổ biến.</div>
+      </div>
+      <div class="para">
+        <div class="src">Coffee plants are cultivated in over 70 countries.</div>
+        <div class="tr">Cây cà phê được trồng ở hơn 70 quốc gia.</div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
