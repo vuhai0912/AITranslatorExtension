@@ -8,6 +8,13 @@ import { bindPageTranslationControls } from './popup-page-translation-controls.j
 const store = createChromeSettingsStore();
 let t = null; // translator for the current interface language
 
+// Short screens (laptops with display scaling) leave little room under the
+// toolbar, and Chrome clips a popup taller than that; tighter spacing keeps
+// the whole popup visible there. screen.availHeight is in CSS px, so
+// scaling is already accounted for.
+const COMPACT_SCREEN_MAX_HEIGHT = 760;
+document.documentElement.classList.toggle('compact', window.screen.availHeight < COMPACT_SCREEN_MAX_HEIGHT);
+
 const el = {
   blockHoverTranslate: document.getElementById('blockHoverTranslate'),
   hoverOffHint: document.getElementById('hoverOffHint'),
