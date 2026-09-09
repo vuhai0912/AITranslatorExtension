@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { SUPPORTED_LANGUAGES } from '../translator-extension/shared/supported-languages.js';
+import { UI_LANGUAGES } from '../translator-extension/shared/ui-languages.js';
 import { flagFileFor, flagUrlFor, withFlags } from '../translator-extension/shared/language-flags.js';
 import { createLanguageDropdown } from '../translator-extension/shared/language-dropdown.js';
 
@@ -13,7 +14,10 @@ test('every supported language except Hmong has a flag whose file ships with the
   assert.deepEqual(missing, []);
   assert.equal(flagFileFor('hmn'), null);
 
-  const absent = SUPPORTED_LANGUAGES
+  const uiWithoutFlag = UI_LANGUAGES.filter((language) => !flagFileFor(language.code)).map((l) => l.code);
+  assert.deepEqual(uiWithoutFlag, [], 'every interface language (options page) has a flag too');
+
+  const absent = [...SUPPORTED_LANGUAGES, ...UI_LANGUAGES]
     .map((language) => flagFileFor(language.code))
     .filter(Boolean)
     .filter((file) => !existsSync(new URL(file, EXTENSION_ROOT)));

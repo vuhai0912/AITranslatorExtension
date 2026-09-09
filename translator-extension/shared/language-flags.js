@@ -9,6 +9,7 @@ const FLAG_BY_LANGUAGE = {
   fi: 'fi', fr: 'fr', he: 'il', hi: 'in', hr: 'hr', hu: 'hu', id: 'id', it: 'it', lt: 'lt', lv: 'lv', ms: 'my',
   mt: 'mt', my: 'mm', nl: 'nl', no: 'no', pa: 'in', pl: 'pl', pt: 'pt', ro: 'ro', si: 'lk', sk: 'sk', sl: 'si',
   sr: 'rs', sv: 'se', sw: 'ke', ku: 'iq', ta: 'in', te: 'in', fil: 'ph', tr: 'tr', uk: 'ua', ur: 'pk', ml: 'in',
+  'zh-HK': 'hk', 'pt-BR': 'br', 'pt-PT': 'pt', // interface languages that are not in the translation list
 };
 
 export const FLAGGED_LANGUAGE_CODES = Object.keys(FLAG_BY_LANGUAGE);

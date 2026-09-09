@@ -3,6 +3,7 @@ import { createChromeSettingsStore } from './shared/settings-store.js';
 import { createLanguageDropdown } from './shared/language-dropdown.js';
 import { localizedLanguageOptions } from './shared/supported-languages.js';
 import { UI_LANGUAGES } from './shared/ui-languages.js';
+import { withFlags } from './shared/language-flags.js';
 
 // Global preferences. Every control saves on change and a small toast
 // confirms it; the page re-renders from storage so other windows (the popup,
@@ -78,7 +79,7 @@ async function render(settings) {
   uiLanguage.value = settings.uiLang;
   uiLanguage.setStrings(pickerStrings());
   targetLanguage.value = settings.targetLangCode;
-  targetLanguage.setLanguages(localizedLanguageOptions(t.code));
+  targetLanguage.setLanguages(withFlags(localizedLanguageOptions(t.code)));
   targetLanguage.setStrings(pickerStrings());
   el.hoverTranslate.checked = settings.hoverTranslate;
   renderBlockedSites(settings.blockedSites);
@@ -87,17 +88,19 @@ async function render(settings) {
 const settings = await store.load();
 t = await applyInterfaceLanguage(settings.uiLang);
 uiLanguage = createLanguageDropdown(el.uiLanguage, {
-  languages: UI_LANGUAGES,
+  languages: withFlags(UI_LANGUAGES),
   value: settings.uiLang,
   strings: pickerStrings(),
   labelledBy: 'uiLanguageLabel',
+  icons: true,
   onChange: (code) => persist({ uiLang: code }),
 });
 targetLanguage = createLanguageDropdown(el.targetLanguage, {
-  languages: localizedLanguageOptions(t.code),
+  languages: withFlags(localizedLanguageOptions(t.code)),
   value: settings.targetLangCode,
   strings: pickerStrings(),
   labelledBy: 'targetLanguageLabel',
+  icons: true,
   onChange: (code) => persist({ targetLangCode: code }),
 });
 el.appVersion.textContent = chrome.runtime.getManifest().version;
