@@ -174,7 +174,16 @@ export function bindPageTranslationControls({ tab, store, settings, getT }) {
       return;
     }
     const response = await chrome.runtime.sendMessage({ action: 'pageTranslation:queryTab', tabId: tab.id, url: tab.url });
-    if (!response || !response.ok) {
+    detection = response && response.detection;
+    tabState = (response && response.state) || null;
+    // The page itself is the authority on whether it is translating: the
+    // background's note is in-memory and goes away when its worker restarts.
+    if (!tabState && detection && detection.status === 'translated') {
+      tabState = { status: 'translated', targetLang: detection.targetLang, mode: detection.mode, done: 0, total: 0, busy: true };
+    }
+    // Never leave a running translation without a way to stop it, even when
+    // the page could not be reached: that button is the only brake there is.
+    if ((!response || !response.ok) && !(tabState && tabState.status === 'translated')) {
       el.button.disabled = true;
       // The background injects the content scripts on demand; when even that
       // fails the page itself blocks them, so the only way out is a reload.
@@ -182,8 +191,6 @@ export function bindPageTranslationControls({ tab, store, settings, getT }) {
       el.status.textContent = t(unreachable ? 'popup.commandFailed' : 'popup.unsupported');
       return;
     }
-    detection = response.detection;
-    tabState = response.state;
     render();
     if (!isSettled(tabState)) startPolling();
   }

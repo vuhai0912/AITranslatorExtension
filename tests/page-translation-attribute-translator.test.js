@@ -34,6 +34,7 @@ test('collects translatable attributes outside skipped subtrees', () => {
     ['b', 'aria-label', 'Close dialog'],
   ]);
   assert.ok(segments.every((s, i) => s.id === `a${i + 1}`));
+  assert.ok(segments.every((s) => s.anchor === s.element), 'anchored on their element for the viewport scheduler');
 });
 
 test('applier writes translations and restoreAll puts the originals back', () => {

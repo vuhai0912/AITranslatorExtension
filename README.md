@@ -224,8 +224,10 @@ AITranslatorExtension/
     │   ├── content-script-injector.js  # Chèn content script vào tab mở trước khi cài/cập nhật
     │   ├── localized-error-message.js  # Nạp catalog trong service worker để dịch câu lỗi
     │   ├── context-menu.js         # Menu chuột phải
-    │   ├── message-router.js       # Định tuyến message từ content/popup
-    │   └── page-translation-orchestrator.js  # Trạng thái dịch trang theo tab, badge, proxy tới server
+    │   ├── message-router.js       # Dịch văn bản (side panel, bôi đen, menu chuột phải) qua port, dịch câu lỗi
+    │   ├── abortable-request-port.js         # Request theo port của trang, trang đi hoặc thôi chờ thì abort
+    │   ├── page-translation-tab-state.js     # Tiến độ theo tab + badge, hỏi lại trang khi tải xong
+    │   └── page-translation-orchestrator.js  # Nối popup, content script và server cho dịch trang
     ├── 📁 content/                 # Content scripts, nạp theo thứ tự trong manifest
     │   ├── translation-namespace-and-ui-guards.js  # Namespace chung globalThis.AITranslator
     │   ├── in-page-notice-toast.js  # Hộp thông báo lỗi góc dưới trang
@@ -235,7 +237,7 @@ AITranslatorExtension/
     │   ├── hover-translate.js
     │   ├── select-translate-icon.js
     │   ├── translation-result-popup.js
-    │   ├── runtime-message-listener.js
+    │   ├── selection-translation-request.js  # Bôi đen / menu chuột phải: port riêng, bỏ chờ sau 150 giây
     │   └── page-translation/       # Dịch cả trang (chạy trong mọi frame)
     │       ├── page-translation-node-rules.js   # Tag bỏ qua / inline / atomic
     │       ├── inline-placeholder-codec.js      # <i1>...</i1> cho markup inline
@@ -246,11 +248,15 @@ AITranslatorExtension/
     │       ├── translation-block-builder.js     # Dựng nội dung và khối song ngữ
     │       ├── page-context-collector.js        # title/meta/heading/trích đoạn cho hồ sơ trang
     │       ├── translation-batch-planner.js, translation-cache.js
-    │       ├── viewport-priority-scheduler.js   # Nhìn thấy trước, nội dung chính trước, trần ký tự/trang
+    │       ├── viewport-priority-scheduler.js   # Chỉ gửi phần nhìn thấy (+2 màn dưới), dừng hẳn khi lỗi lặp lại
     │       ├── translation-renderer.js          # Song ngữ / thay thế / khôi phục
-    │       ├── dynamic-content-observer.js      # MutationObserver cho SPA
+    │       ├── dynamic-content-observer.js      # MutationObserver cho SPA, bỏ qua thay đổi không đổi nội dung
+    │       ├── dynamic-change-throttle.js       # Cửa sổ ổn định + trần số lần dịch lại, chặn đồng hồ và bộ đếm
+    │       ├── paragraph-language-filter.js     # Bỏ đoạn đã đúng ngôn ngữ đích (trang dạng ứng dụng)
     │       ├── attribute-translator.js          # alt, title, placeholder, aria-label, value
     │       ├── page-translation-styles.js
+    │       ├── background-request-channel.js    # Port tới background, đóng là request trên server bị hủy
+    │       ├── page-navigation-watcher.js       # App đổi màn hình (hash, pushState) thì dừng dịch
     │       └── page-translation-controller.js   # Điều phối per frame, message với background
     ├── 📁 flags/                   # 52 cờ SVG 4x3 từ flag-icons (MIT, LICENSE.txt kèm theo), Serbia và Tây Ban Nha dùng bản dân sự cho nhẹ
     ├── 📁 sidepanel/               # Khung dịch văn bản (Side Panel, Chrome 116+)
@@ -265,6 +271,7 @@ AITranslatorExtension/
     │   ├── language-dropdown.js / .css     # Dropdown ngôn ngữ có ô tìm kiếm (popup, options, side panel), tuỳ chọn hiện cờ
     │   ├── language-flags.js       # Ánh xạ ngôn ngữ -> cờ trong flags/ (flag-icons, MIT) cho popup, side panel, Cài đặt
     │   ├── translation-error-messages.js     # Thông báo lỗi VI/EN theo mã lỗi server
+    │   ├── text-translation-request.js       # Side panel dịch văn bản qua port riêng, đóng panel là hủy trên server
     │   ├── ui-theme-and-language.js
     │   ├── settings-store.js       # Đọc/ghi/validate cài đặt trong chrome.storage.sync
     │   ├── language-dropdown-panel-placement.js  # Định vị bảng chọn trong viewport

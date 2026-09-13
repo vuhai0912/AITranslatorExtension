@@ -98,3 +98,32 @@ test('coalesces a burst of mutations into one callback and stop() ends reporting
   await wait(150);
   assert.equal(batches.length, 1);
 });
+
+test('ignores a re-render that puts the same text back (framework repaint)', async () => {
+  const { document, batches } = setup('<body><main><p id="p">Steady paragraph text</p></main></body>');
+  const p = document.getElementById('p');
+
+  // React-style repaint: the old text node is swapped for a new one carrying
+  // the identical string. Nothing to translate, so nothing should be reported.
+  p.replaceChildren(document.createTextNode('Steady paragraph text'));
+  await wait(60);
+  assert.equal(batches.length, 0, 'identical repaint reported nothing');
+
+  // A real edit in the same element still comes through.
+  p.replaceChildren(document.createTextNode('Paragraph text that really changed'));
+  await settled(batches, 1);
+  assert.deepEqual(batches[0], [p]);
+});
+
+test('ignores a character-data write that does not change the string', async () => {
+  const { document, batches } = setup('<body><main><p id="p">Unchanged sentence for the ticker test</p></main></body>');
+  const text = document.getElementById('p').firstChild;
+
+  text.data = 'Unchanged sentence for the ticker test'; // same value written again
+  await wait(60);
+  assert.equal(batches.length, 0, 'writing the same string reported nothing');
+
+  text.data = 'A genuinely different sentence for the test';
+  await settled(batches, 1);
+  assert.deepEqual(batches[0], [document.getElementById('p')]);
+});

@@ -1,26 +1,16 @@
 import { postAuthenticatedJson } from './translation-api-client.js';
 import { localizedErrorMessage } from './localized-error-message.js';
 import { reachPageTranslation } from './content-script-injector.js';
+import { registerAbortableRequestPort } from './abortable-request-port.js';
+import { createPageTranslationTabState } from './page-translation-tab-state.js';
 
 // Bridges full-page translation between the popup, the content scripts
-// (one per frame) and the server. Keeps a small per-tab state for the popup
-// and the toolbar badge; the heavy lifting happens in the content script.
-const tabStates = new Map(); // tabId -> { status, targetLang, mode, done, total, busy }
-const BADGE_COLOR = '#4f46e5';
-
-function badgeTextFor(state) {
-  if (!state || state.status !== 'translated' || !state.targetLang) return '';
-  return state.targetLang.split('-')[0].toUpperCase().slice(0, 3);
-}
-
-async function setBadge(tabId, state) {
-  try {
-    await chrome.action.setBadgeBackgroundColor({ tabId, color: BADGE_COLOR });
-    await chrome.action.setBadgeText({ tabId, text: badgeTextFor(state) });
-  } catch (_error) {
-    // Tab may be gone
-  }
-}
+// (one per frame) and the server. Server requests arrive over one port per
+// page and are aborted when that page goes away or stops; progress reports
+// feed the per-tab note the popup and the toolbar badge read.
+const tabState = createPageTranslationTabState({ api: chrome });
+// Opened by content/page-translation/background-request-channel.js.
+const PAGE_TRANSLATION_PORT_NAME = 'pageTranslation:requests';
 
 async function errorPayload(error) {
   return {
@@ -32,40 +22,41 @@ async function errorPayload(error) {
   };
 }
 
-async function handleGetProfile({ pageContext, targetLang }) {
+async function handleGetProfile({ pageContext, targetLang }, signal) {
   try {
-    const data = await postAuthenticatedJson('/api/page-profile', { ...pageContext, targetLang });
+    const data = await postAuthenticatedJson('/api/page-profile', { ...pageContext, targetLang }, { signal });
     return { ok: true, profile: data.profile, cached: Boolean(data.cached) };
   } catch (error) {
     return { ok: false, error: await errorPayload(error) };
   }
 }
 
-async function handleTranslateBatch({ action, ...body }) {
+async function handleTranslateBatch({ action, requestId, ...body }, signal) {
   try {
-    const data = await postAuthenticatedJson('/api/translate/batch', body);
+    const data = await postAuthenticatedJson('/api/translate/batch', body, { signal });
     return { ok: true, segments: data.segments, meta: data.meta };
   } catch (error) {
     return { ok: false, error: await errorPayload(error) };
   }
 }
 
+function senderTabId(sender) {
+  return sender && sender.tab ? sender.tab.id : undefined;
+}
+
 function handleProgress(message, sender) {
-  const tabId = sender && sender.tab && sender.tab.id;
+  const tabId = senderTabId(sender);
   if (tabId === undefined) return;
-  const state = {
-    status: message.status,
-    targetLang: message.targetLang,
-    mode: message.mode,
-    done: message.done,
-    total: message.total,
-    busy: Boolean(message.busy),
-    pausedUntil: Number(message.pausedUntil) || 0,
-    error: message.error || null,
-  };
-  if (state.status === 'idle') tabStates.delete(tabId);
-  else tabStates.set(tabId, state);
-  setBadge(tabId, state);
+  tabState.recordFrame(tabId, Number(sender.frameId) || 0, message);
+}
+
+// The top frame saw the app change screen and stopped: every other frame of
+// the tab stops too, so an iframe does not keep translating a view the reader
+// has left.
+function handleNavigated(sender) {
+  const tabId = senderTabId(sender);
+  if (tabId === undefined) return;
+  chrome.tabs.sendMessage(tabId, { action: 'pageTranslation:restore' }).catch(() => {});
 }
 
 async function handleCommand({ command, tabId, targetLang, mode, sourceLang, includeChrome }) {
@@ -79,27 +70,41 @@ async function handleCommand({ command, tabId, targetLang, mode, sourceLang, inc
 }
 
 async function handleQueryTab({ tabId, url }) {
-  const state = tabStates.get(tabId) || null;
   try {
     const detection = await reachPageTranslation({ api: chrome, tabId, url });
+    let state = tabState.stateOf(tabId);
+    // The page is the authority: whenever it and the note disagree (worker
+    // restarted, or the tab loaded another document and has not finished), ask it.
+    const pageTranslating = Boolean(detection && detection.status === 'translated');
+    if (Boolean(state) !== pageTranslating) state = await tabState.syncWithPage(tabId);
     return { ok: true, state, detection };
   } catch (error) {
-    return { ok: false, state, error: { code: error.code || 'NO_CONTENT_SCRIPT', message: error.message } };
+    return { ok: false, state: tabState.stateOf(tabId), error: { code: error.code || 'NO_CONTENT_SCRIPT', message: error.message } };
   }
 }
 
+async function handleTabState(tabId) {
+  return tabState.stateOf(tabId) || tabState.syncWithPage(tabId);
+}
+
 export function registerPageTranslationHandlers() {
+  registerAbortableRequestPort({
+    runtime: chrome.runtime,
+    name: PAGE_TRANSLATION_PORT_NAME,
+    handlers: {
+      'pageTranslation:getProfile': handleGetProfile,
+      'pageTranslation:translateBatch': handleTranslateBatch,
+    },
+  });
+
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (!message || typeof message.action !== 'string') return false;
     switch (message.action) {
-      case 'pageTranslation:getProfile':
-        handleGetProfile(message).then(sendResponse);
-        return true;
-      case 'pageTranslation:translateBatch':
-        handleTranslateBatch(message).then(sendResponse);
-        return true;
       case 'pageTranslation:progress':
         handleProgress(message, sender);
+        return false;
+      case 'pageTranslation:navigated':
+        handleNavigated(sender);
         return false;
       case 'pageTranslation:command':
         handleCommand(message).then(sendResponse);
@@ -108,18 +113,19 @@ export function registerPageTranslationHandlers() {
         handleQueryTab(message).then(sendResponse);
         return true;
       case 'pageTranslation:tabState':
-        sendResponse({ ok: true, state: tabStates.get(message.tabId) || null });
-        return false;
+        handleTabState(message.tabId).then((state) => sendResponse({ ok: true, state }));
+        return true;
       default:
         return false;
     }
   });
 
+  // Chrome also reports "loading" for same-document navigations (a hash router
+  // changing screen), so the note is not dropped then. Once the tab has
+  // finished loading, the page says whether it is still translating: a new
+  // document is not, an app that only changed its URL may be.
   chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
-    if (changeInfo.status === 'loading') {
-      tabStates.delete(tabId);
-      setBadge(tabId, null);
-    }
+    if (changeInfo.status === 'complete' && tabState.hasTab(tabId)) tabState.syncWithPage(tabId);
   });
-  chrome.tabs.onRemoved.addListener((tabId) => tabStates.delete(tabId));
+  chrome.tabs.onRemoved.addListener((tabId) => tabState.forgetTab(tabId));
 }

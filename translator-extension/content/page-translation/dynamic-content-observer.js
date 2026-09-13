@@ -37,8 +37,22 @@
       if (elements.length > 0) onElementsAdded(elements);
     }
 
+    // Frameworks repaint without changing anything a reader would notice: the
+    // same string written to a text node again, or a subtree swapped for one
+    // holding identical text. Immersive Translate drops both kinds of record;
+    // acting on them costs a DOM walk and, for text that ticks, a translation.
+    const compact = (value) => (value || '').replace(/\s+/g, '');
+
+    function isRepaint(record) {
+      if (record.type === 'characterData') return record.oldValue === record.target.data;
+      if (record.addedNodes.length === 0 || record.removedNodes.length === 0) return false;
+      const removed = [...record.removedNodes].map((node) => compact(node.textContent)).join('');
+      return removed === compact(record.target.textContent);
+    }
+
     function handle(records) {
       for (const record of records) {
+        if (isRepaint(record)) continue;
         if (record.type === 'characterData') {
           enqueue(record.target.parentElement);
           continue;
@@ -57,7 +71,7 @@
       start() {
         if (typeof MutationObserverImpl !== 'function' || observer || !root) return;
         observer = new MutationObserverImpl(handle);
-        observer.observe(root, { childList: true, subtree: true, characterData: true });
+        observer.observe(root, { childList: true, subtree: true, characterData: true, characterDataOldValue: true });
       },
       stop() {
         if (observer) observer.disconnect();

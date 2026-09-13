@@ -1,6 +1,7 @@
 // Translatable attributes (alt, placeholder, button values, title, aria-label).
-// They are collected as plain-text segments, translated in low-priority
-// batches, and written back with the originals remembered for restore.
+// They are collected as plain-text segments anchored on their element (so the
+// viewport scheduler sends only those of visible elements), translated in
+// low-priority batches, and written back with the originals remembered for restore.
 (function (ns) {
   const pt = ns.pageTranslation = ns.pageTranslation || {};
   const ELEMENT_SELECTOR = [
@@ -43,7 +44,7 @@
         if (isApplied(element, attribute)) continue;
         const text = (element.getAttribute(attribute) || '').replace(/\s+/g, ' ').trim();
         if (!pt.hasLetters(text) || text.length > MAX_ATTRIBUTE_CHARS) continue;
-        segments.push({ id: `${idPrefix}${counter}`, element, attribute, text });
+        segments.push({ id: `${idPrefix}${counter}`, element, anchor: element, attribute, text });
         counter += 1;
       }
     }

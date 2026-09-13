@@ -1,6 +1,6 @@
 // Select translate: after the user highlights text, show a small icon under
-// the selection; clicking it turns the icon into a spinner and asks the
-// service worker to translate the selection with the AI backend.
+// the selection; clicking it turns the icon into a spinner and starts a
+// selection translation (see selection-translation-request.js).
 (function (ns) {
   const ICON_ID = ns.UI_IDS.SELECT_ICON;
   const SELECTION_SETTLE_MS = 50; // let the browser finalize the selection before reading it
@@ -63,7 +63,6 @@
       icon.addEventListener('click', (clickEvent) => {
         clickEvent.stopPropagation();
         if (ns.state.translationInProgress) return;
-        ns.state.translationInProgress = true;
 
         const position = selectionPosition(rect);
 
@@ -72,7 +71,7 @@
         ns.ensureSpinnerStyles();
         icon.appendChild(ns.createSpinnerElement());
 
-        chrome.runtime.sendMessage({ action: 'translate', text: selectedText, position });
+        ns.requestSelectionTranslation(selectedText, position);
       });
 
       icon.addEventListener('mouseover', () => {

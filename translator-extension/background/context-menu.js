@@ -16,9 +16,13 @@ export function handleContextMenuClick(info, tab) {
   });
 }
 
-// Runs inside the page: reads the current selection and its position, then
-// asks the service worker to translate it (same message the select icon sends).
+// Runs inside the page, in the content scripts' world: reads the current
+// selection and its position, then starts the same request the select icon
+// does. A tab whose content scripts are not loaded (open since before the
+// install) has nowhere to show a result, so nothing is sent and nothing is paid.
 function sendSelectionForTranslation() {
+  const ns = globalThis.AITranslator;
+  if (!ns || typeof ns.requestSelectionTranslation !== 'function') return;
   const selection = window.getSelection();
   const text = selection ? selection.toString().trim() : '';
   if (!text) return;
@@ -35,5 +39,5 @@ function sendSelectionForTranslation() {
       height: rect.height,
     };
   }
-  chrome.runtime.sendMessage({ action: 'translate', text, position });
+  ns.requestSelectionTranslation(text, position);
 }

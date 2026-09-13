@@ -1,24 +1,29 @@
 import { translateText } from './translation-api-client.js';
 import { localizedErrorMessage } from './localized-error-message.js';
+import { registerAbortableRequestPort } from './abortable-request-port.js';
 import { SETTINGS_DEFAULTS } from '../shared/settings-store.js';
+import { TEXT_TRANSLATION_PORT_NAME } from '../shared/text-translation-request.js';
 
-// Routes runtime messages from content scripts, popup, and side panel.
-//   { action: 'translate', text, position }      -> result pushed back to the tab (showTranslation / translationFailed)
-//   { action: 'translateText', text, targetLang, sourceLang } -> answered via sendResponse
+// Single-text translation for the side panel, the selection icon and the
+// context menu. Each request comes over a port opened for it
+// (shared/text-translation-request.js, content/selection-translation-request.js),
+// so when the page that asked goes away the fetch is aborted and the server
+// stops working on it.
+//   port 'textTranslation:requests': { action: 'translateText', requestId, text, targetLang?, sourceLang? }
+//     -> { ok: true, translation, source } | { ok: false, error: { code, ..., userMessage } }
+//   message { action: 'localizeErrorMessage', code } -> { userMessage }
+//     for content scripts, which cannot load the catalog, when no reply came at all
 export function registerMessageRouter() {
-  chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-    if (!message || typeof message.action !== 'string') return false;
+  registerAbortableRequestPort({
+    runtime: chrome.runtime,
+    name: TEXT_TRANSLATION_PORT_NAME,
+    handlers: { translateText: handleTranslateText },
+  });
 
-    switch (message.action) {
-      case 'translate':
-        handleTranslateSelection(message, sender);
-        return false;
-      case 'translateText':
-        handleTranslateText(message).then(sendResponse);
-        return true; // keep the channel open for the async response
-      default:
-        return false;
-    }
+  chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+    if (!message || message.action !== 'localizeErrorMessage') return false;
+    localizedErrorMessage({ code: String(message.code || 'UNKNOWN') }).then((userMessage) => sendResponse({ userMessage }));
+    return true; // keep the channel open for the async response
   });
 }
 
@@ -27,34 +32,12 @@ async function readTargetLang() {
   return data.targetLangCode || SETTINGS_DEFAULTS.targetLangCode;
 }
 
-function sendToSenderFrame(sender, payload) {
-  const tabId = sender && sender.tab && sender.tab.id;
-  if (tabId === undefined) return;
-  const options = sender.frameId !== undefined ? { frameId: sender.frameId } : undefined;
-  chrome.tabs.sendMessage(tabId, payload, options).catch(() => {
-    // Tab or frame is gone; nothing to show.
-  });
-}
-
-async function handleTranslateSelection(message, sender) {
+// The selection icon and the context menu leave targetLang out: they translate
+// into the language chosen in the settings.
+async function handleTranslateText({ text, targetLang, sourceLang }, signal) {
   try {
-    const targetLang = await readTargetLang();
-    const { translation } = await translateText({ text: message.text, targetLang });
-    sendToSenderFrame(sender, { action: 'showTranslation', translation, position: message.position });
-  } catch (error) {
-    console.error('Translation error:', error);
-    sendToSenderFrame(sender, {
-      action: 'translationFailed',
-      code: error.code || 'UNKNOWN',
-      retryAfterSeconds: error.retryAfterSeconds,
-      userMessage: await localizedErrorMessage(error),
-    });
-  }
-}
-
-async function handleTranslateText({ text, targetLang, sourceLang }) {
-  try {
-    const result = await translateText({ text, targetLang, sourceLang });
+    const target = targetLang || (await readTargetLang());
+    const result = await translateText({ text, targetLang: target, sourceLang }, { signal });
     return { ok: true, translation: result.translation, source: result.source };
   } catch (error) {
     return {
@@ -64,6 +47,7 @@ async function handleTranslateText({ text, targetLang, sourceLang }) {
         status: error.status || 0,
         message: error.message,
         retryAfterSeconds: error.retryAfterSeconds,
+        userMessage: await localizedErrorMessage(error),
       },
     };
   }

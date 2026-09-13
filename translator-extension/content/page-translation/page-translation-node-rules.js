@@ -47,8 +47,9 @@
   // Elements whose whole subtree stays untouched (code blocks, forms,
   // opt-outs via translate="no" / .notranslate, our own UI, icon fonts,
   // short breadcrumbs). Hidden content (display:none, hidden, aria-hidden) is
-  // translated on purpose: carousels and tabs reveal it later by toggling
-  // attributes, which no observer sees.
+  // still segmented on purpose: carousels and tabs reveal it later by toggling
+  // attributes, which no mutation observer reports. The scheduler sends it
+  // only once it comes into view.
   pt.isSkippedSubtree = function isSkippedSubtree(element) {
     if (!element || element.nodeType !== 1) return false;
     if (SKIP_SUBTREE_TAGS.has(tagOf(element))) return true;

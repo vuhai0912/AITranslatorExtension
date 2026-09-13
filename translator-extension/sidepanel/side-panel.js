@@ -6,6 +6,7 @@ import { detectTextLanguage } from './side-panel-language-detection.js';
 import { createDraftStore } from './side-panel-draft-store.js';
 import { createLanguageBar } from './side-panel-language-bar.js';
 import { createResultCard } from './side-panel-result-card.js';
+import { requestTextTranslation } from '../shared/text-translation-request.js';
 
 const MAX_CHARS = 5000; // must match TRANSLATOR_MAX_TEXT_CHARS on the server
 const DETECT_DEBOUNCE_MS = 400;
@@ -91,8 +92,8 @@ async function translate() {
 
   setTranslating(true);
   try {
-    const response = await chrome.runtime.sendMessage({
-      action: 'translateText',
+    // Over its own port: closing the side panel aborts the request on the server too.
+    const response = await requestTextTranslation({
       text,
       targetLang: bar.target.value,
       sourceLang: bar.sourceCode() || undefined,
