@@ -516,7 +516,7 @@ Dự án này được phát hành dưới giấy phép **MIT License**.
 **Vũ Hải**
 
 - 🌐 Website: [vuhai.io.vn](https://vuhai.io.vn)
-- 🐙 GitHub: [@vuhai2002](https://github.com/vuhai2002)
+- 🐙 GitHub: [@vuhai0912](https://github.com/vuhai0912)
 
 ---
 
